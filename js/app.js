@@ -134,44 +134,16 @@ function loadVoices() {
   try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
   fillVoices();
 }
-/* Which of the device's voices sounds best. Natural, neural, premium and enhanced voices first, then Google and
-   Siri voices, then the rest; novelty and compact voices last. Voices in the person's own language come first. */
-function voiceScore(v) {
-  const n = v.name || '', l = (v.lang || '').toLowerCase().replace('_', '-'), want = (navigator.language || 'en').toLowerCase();
-  let s = 0;
-  if (/natural|neural|premium|enhanced|\bhd\b/i.test(n)) s += 40;
-  else if (/\b(siri|google)\b/i.test(n)) s += 22;
-  else if (/^microsoft/i.test(n)) s += 10;
-  if (/compact|espeak|novelty|whisper|bells|bubbles|trinoids|zarvox|albert|bad news|boing|cellos|deranged|good news|hysterical|pipe organ|wobble|junior|ralph|fred|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|organ/i.test(n)) s -= 30;
-  if (l === want) s += 10; else if (l.slice(0, 2) === want.slice(0, 2)) s += 6; else if (l.startsWith('en')) s += 2;
-  if (v.localService) s += 5;  // works offline
-  if (v.default) s += 1;
-  return s;
-}
-const bestVoice = () => voices.length ? voices.reduce((a, b) => voiceScore(b) > voiceScore(a) ? b : a) : null;
-const isHighQuality = v => voiceScore(v) >= 20;
-const currentVoice = () => (settings.voice && voices.find(x => x.voiceURI === settings.voice)) || bestVoice();
-/* Spoken one sentence at a time: it sounds less rushed, Stop lands between sentences, and Chrome no longer cuts
-   long messages off part way through. */
-function sentences(t) {
-  const parts = (t.match(/[^.!?;]+[.!?;]+["')\]]?\s*|[^.!?;]+$/g) || [t]).map(x => x.trim()).filter(Boolean), out = [];
-  for (const part of parts) {
-    if (out.length && (out[out.length - 1] + ' ' + part).length < 90) out[out.length - 1] += ' ' + part; else out.push(part);
-  }
-  return out;
-}
 function say(t, force) {
   if ((!settings.speech && !force) || !userActed || !HAS_SPEECH || !t) return;
   try {
     speechSynthesis.cancel();
-    const v = currentVoice();
-    for (const chunk of sentences(t)) {
-      const u = new SpeechSynthesisUtterance(chunk);
-      u.rate = settings.calm ? Math.min(settings.rate, 0.9) : settings.rate;
-      u.volume = settings.volume; u.pitch = 1;
-      if (v) { u.voice = v; u.lang = v.lang; }
-      speechSynthesis.speak(u);
-    }
+    const u = new SpeechSynthesisUtterance(t);
+    u.rate = settings.calm ? Math.min(settings.rate, 0.9) : settings.rate;
+    u.volume = settings.volume;
+    const v = settings.voice && voices.find(x => x.voiceURI === settings.voice);
+    if (v) { u.voice = v; u.lang = v.lang; }
+    speechSynthesis.speak(u);
   } catch (e) {}
 }
 function stopSpeech(quiet) {
@@ -1105,7 +1077,7 @@ const GROUPS = [['hear', 'Speech and sound'], ['see', 'Seeing'], ['touch', 'Touc
 const TEXT_SIZES = [['normal', 'Normal'], ['large', 'Large'], ['xlarge', 'Extra large'], ['huge', 'Largest']];
 const OPTS = [
   { k: 'speech', g: 'hear', t: 'App speech', d: 'Reads every message aloud with your device\'s voice. It starts off each time you open the app, so nothing talks until you choose. Leave it off if you use VoiceOver, TalkBack, NVDA or JAWS, which already read everything. You can also use the Speech button at the top.', tags: ['Blind', 'Low vision', 'Reading support'] },
-  { k: 'voice', g: 'hear', type: 'voice', t: 'Voice', d: 'Best available picks the clearest voice on this device. To add a better one: iPhone and Mac, Settings, Accessibility, Spoken Content, Voices, then download an Enhanced or Premium English voice. Windows, use Microsoft Edge, which has Natural voices built in, or add voices under Settings, Time and language, Speech. Android, Settings, Accessibility, Text-to-speech, Google, then install voice data. Then come back and choose it here.', tags: ['Blind', 'Low vision'] },
+  { k: 'voice', g: 'hear', type: 'voice', t: 'Voice', d: 'Which of your device\'s voices reads aloud. Some devices have more voices in their own speech settings.', tags: ['Blind', 'Low vision'] },
   { k: 'rate', g: 'hear', type: 'range', min: 0.6, max: 1.8, step: 0.1, t: 'Voice speed', d: 'How fast the voice talks. 1 is normal.', vt: v => `${(+v).toFixed(1)} times normal speed`, show: v => `${(+v).toFixed(1)}×`, tags: ['Blind', 'Processing'] },
   { k: 'volume', g: 'hear', type: 'range', min: 0.1, max: 1, step: 0.1, t: 'Voice volume', d: 'How loud the voice is, compared with your device volume.', vt: v => `${Math.round(v * 100)} percent`, show: v => `${Math.round(v * 100)}%`, tags: ['Blind', 'Hard of hearing'] },
   { k: 'sound', g: 'hear', t: 'Square tones and alert sounds', d: 'Each rank plays a higher note, from rank 1 low to rank 8 high. Files pan from your left ear (a) to your right ear (h). Squares with a piece sound brighter. Calm mode turns these off.', tags: ['Blind'] },
@@ -1137,7 +1109,7 @@ function wireControl(o, el) {
     setOpt(o.k, v);
     if (o.k === 'haptics' && v) buzz(PAT.n);
     if (o.k === 'sound' && v) tone('e4', true);
-    if (o.k === 'rate' || o.k === 'volume' || o.k === 'voice') { clearTimeout(wireControl.t); wireControl.t = setTimeout(() => say('Knight from g1 to f3. Black to move. This is how the voice sounds.', true), 250); }
+    if (o.k === 'rate' || o.k === 'volume' || o.k === 'voice') { clearTimeout(wireControl.t); wireControl.t = setTimeout(() => say('This is how the voice sounds.', true), 250); }
   });
 }
 function renderOpts() {
@@ -1148,7 +1120,7 @@ function renderOpts() {
     const list = document.createElement('div'); list.className = 'opt-list';
     for (const o of OPTS.filter(x => x.g === gid)) {
       const id = 'opt-' + o.k, d = document.createElement('div'); d.className = 'opt';
-      d.innerHTML = `<div class="opt-head"><label for="${id}">${o.t}</label>${control(o, id)}</div>${o.k === 'voice' ? '<p class="voice-note" id="voiceNote"></p>' : ''}<p id="${id}-d">${o.d}</p><p class="tags">Helps with: ${o.tags.join(', ')}</p>`;
+      d.innerHTML = `<div class="opt-head"><label for="${id}">${o.t}</label>${control(o, id)}</div><p id="${id}-d">${o.d}</p><p class="tags">Helps with: ${o.tags.join(', ')}</p>`;
       list.appendChild(d);
       wireControl(o, d.querySelector('#' + id));
     }
@@ -1175,25 +1147,14 @@ function renderOpts() {
   };
 }
 function fillVoices() {
-  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const opt = v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`;
   document.querySelectorAll('select[data-voice]').forEach(sel => {
     const lang = (document.documentElement.lang || 'en').slice(0, 2);
     const mine = voices.filter(v => (v.lang || '').toLowerCase().startsWith(lang));
-    const list = (mine.length ? mine : voices).slice().sort((a, b) => voiceScore(b) - voiceScore(a));
-    const best = bestVoice(), good = list.filter(isHighQuality), rest = list.filter(v => !isHighQuality(v));
-    let h = `<option value="">${best ? `Best available: ${esc(best.name)} (${esc(best.lang)})` : 'Best available'}</option>`;
-    if (good.length) h += `<optgroup label="Higher quality">${good.map(opt).join('')}</optgroup><optgroup label="Other voices">${rest.map(opt).join('')}</optgroup>`;
-    else h += list.map(opt).join('');
-    sel.innerHTML = h;
+    const list = mine.length ? mine : voices;
+    sel.innerHTML = '<option value="">Device default</option>' + list.map(v => `<option value="${v.voiceURI.replace(/"/g, '&quot;')}">${v.name.replace(/</g, '&lt;')} (${v.lang})</option>`).join('');
     sel.value = list.some(v => v.voiceURI === settings.voice) ? settings.voice : '';
     sel.disabled = !HAS_SPEECH;
   });
-  const note = $('voiceNote');
-  if (note) {
-    const good = voices.filter(isHighQuality).length;
-    note.textContent = !voices.length ? '' : good ? `${plural(good, 'higher-quality voice')} found on this device.` : 'No higher-quality voices were found on this device. The Voice setting says how to add one.';
-  }
 }
 /* The tour's own small settings panel. Changes are confirmed in the message bar, Captions and speech. */
 function renderTourSettings(box) {
