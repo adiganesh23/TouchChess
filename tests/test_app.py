@@ -31,7 +31,7 @@ def check(name, ok, detail=''):
 # Records speech, sound and any use of alert/confirm/prompt, so tests can see what the app tried to do.
 STUBS = r"""
 window.__spoken = []; window.__cancels = 0; window.__audio = 0; window.__dialogs = [];
-const fakeVoices = [{ name: 'Test Voice A', lang: 'en-US', voiceURI: 'test-a', default: true }, { name: 'Test Voice B', lang: 'en-GB', voiceURI: 'test-b', default: false }];
+const fakeVoices = [{ name: 'Test Voice A', lang: 'en-US', voiceURI: 'test-a', default: true, localService: true }, { name: 'Test Voice B', lang: 'en-GB', voiceURI: 'test-b', default: false, localService: true }, { name: 'Test Voice C (Natural)', lang: 'en-US', voiceURI: 'test-c', default: false, localService: false }, { name: 'Zarvox', lang: 'en-US', voiceURI: 'test-z', default: false, localService: true }];
 window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.rate = 1; this.volume = 1; this.voice = null; } };
 Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
   speak(u) { window.__spoken.push({ text: u.text, rate: u.rate, volume: u.volume, voice: u.voice && u.voice.voiceURI }); },
@@ -501,7 +501,8 @@ def test_speech(browser):
     p = open_page(browser)
     check('app voice starts off', p.get_attribute('#bSpeech', 'aria-pressed') == 'false')
     p.click('#bSpeech'); p.wait_for_timeout(120)
-    check('voice on', p.get_attribute('#bSpeech', 'aria-pressed') == 'true' and p.evaluate('window.__spoken.at(-1).text').startswith('App speech is on'))
+    check('voice on', p.get_attribute('#bSpeech', 'aria-pressed') == 'true' and p.evaluate('window.__spoken[0].text').startswith('App speech is on'))
+    check('with no voice chosen, the best voice on the device is used', p.evaluate('window.__spoken[0].voice') == 'test-c')
     p.reload()
     check('voice stays on when the same tab reloads', p.get_attribute('#bSpeech', 'aria-pressed') == 'true')
     p2 = p.context.new_page()
@@ -515,9 +516,11 @@ def test_speech(browser):
     cmd(p, 'board'); p.wait_for_timeout(120)
     u = p.evaluate('window.__spoken.at(-1)')
     check('chosen voice, volume and speed are used', u['voice'] == 'test-b' and u['volume'] == 0.5 and u['rate'] == 1.3, u)
+    said = p.evaluate("window.__spoken.map(u => u.text).join(' ')")
+    check('long messages are spoken one sentence at a time', p.evaluate('window.__spoken.length') >= 3 and 'White: king e1' in said and 'White to move.' in said and all(len(u) <= 200 for u in p.evaluate('window.__spoken.map(u => u.text)')), p.evaluate('window.__spoken.map(u => u.text.length)'))
     n = p.evaluate('window.__spoken.length')
     cmd(p, 'repeat'); p.wait_for_timeout(120)
-    check('repeat says the last message again', p.evaluate('window.__spoken.length') == n + 1 and p.evaluate('window.__spoken.at(-1).text').startswith('White: king e1'))
+    check('repeat says the last message again', p.evaluate(f'window.__spoken.slice({n}).map(u => u.text).join(" ")').startswith('White: king e1') and p.evaluate(f'window.__cancels'))
     c = p.evaluate('window.__cancels'); n = p.evaluate('window.__spoken.length')
     cmd(p, 'stop')
     check('stop cancels speech and says nothing new', p.evaluate('window.__cancels') > c and p.evaluate('window.__spoken.length') == n)
@@ -530,7 +533,9 @@ def test_speech(browser):
     check('Stop voice button shows while the voice is on', p.is_visible('#bStop'))
     tab(p, 'options')
     voices = p.evaluate("[...document.querySelectorAll('#opt-voice option')].map(o => o.textContent)")
-    check('voice list comes from the device', voices == ['Device default', 'Test Voice A (en-US)', 'Test Voice B (en-GB)'], voices)
+    check('voice list comes from the device, best first, grouped by quality', voices == ['Best available: Test Voice C (Natural) (en-US)', 'Test Voice C (Natural) (en-US)', 'Test Voice A (en-US)', 'Test Voice B (en-GB)', 'Zarvox (en-US)'] and p.locator('#opt-voice optgroup').count() == 2, voices)
+    check('the voice note counts higher-quality voices', '1 higher-quality voice found' in p.inner_text('#voiceNote'))
+    check('the Voice setting says how to install a better voice', 'Enhanced or Premium' in p.inner_text('#opt-voice-d'))
 
     p = open_page(browser)
     p.click('#sq-e2')

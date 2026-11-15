@@ -2,7 +2,7 @@
 
 Written by `tests/test_app.py`. Run it again after any change.
 
-**476 of 476 checks passed.**
+**480 of 480 checks passed.**
 
 ## axe-core
 
@@ -567,10 +567,9 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
       - paragraph: "Helps with: Blind, Low vision, Reading support"
       - text: Voice
       - combobox "Voice":
-        - option "Device default" [selected]
-        - option "Test Voice A (en-US)"
-        - option "Test Voice B (en-GB)"
-      - paragraph: Which of your device's voices reads aloud. Some devices have more voices in their own speech settings.
+        - 'option "Best available: Test Voice C (Natural) (en-US)" [selected]'
+      - paragraph: 1 higher-quality voice found on this device.
+      - paragraph: "Best available picks the clearest voice on this device. To add a better one: iPhone and Mac, Settings, Accessibility, Spoken Content, Voices, then download an Enhanced or Premium English voice. Windows, use Microsoft Edge, which has Natural voices built in, or add voices under Settings, Time and language, Speech. Android, Settings, Accessibility, Text-to-speech, Google, then install voice data. Then come back and choose it here."
       - paragraph: "Helps with: Blind, Low vision"
       - text: Voice speed
       - slider "Voice speed": "1"

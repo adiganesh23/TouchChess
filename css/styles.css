@@ -380,6 +380,7 @@ body.contrast .mode-ic{border:2px solid var(--fg)}
 .opt-list{display:grid}
 .opt{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s1);padding-block:var(--s3);border-top:1px solid var(--line-soft)}
 .opt p{color:var(--muted);font-size:var(--t-sm)}
+.voice-note{font-weight:700;color:var(--fg)!important}
 .opt .tags{font-size:var(--t-sm)}
 .opt-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);flex-wrap:wrap}
 .opt-head label{font-weight:700;font-size:var(--t-md);flex:1 1 12ch}

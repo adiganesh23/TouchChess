@@ -2,6 +2,12 @@
 
 See [REDESIGN.md](REDESIGN.md) for the November 2026 visual redesign.
 
+## A clearer voice (14 November 2026)
+
+- **Best available voice.** With no voice chosen, the app now picks the clearest voice the device has instead of the browser's plain default: Natural, Neural, Premium and Enhanced voices first, then Google and Siri voices, in your own language, with novelty voices last. The Voice list shows the pick, then groups the rest into Higher quality and Other voices, and says how many higher-quality voices the device has.
+- **One sentence at a time.** Long messages are spoken sentence by sentence, so they sound less rushed, Stop lands between sentences, and Chrome no longer cuts long messages off part way.
+- **How to get a better voice.** The Voice setting and the speech help explain where to download Enhanced or Premium voices on iPhone and Mac, Natural voices in Microsoft Edge, and Google voice data on Android. These are free and work offline once installed.
+
 ## Playing by ear: navigation and game features (14 November 2026)
 
 Built around what slows a blind player down most: finding pieces and squares without arrowing across 64 cells.
