@@ -2,7 +2,7 @@
 
 Written by `tests/test_app.py`. Run it again after any change.
 
-**476 of 476 checks passed.**
+**480 of 480 checks passed.**
 
 ## axe-core
 
@@ -358,7 +358,7 @@ Ratios measured from the colours the page actually uses. Text needs 4.5:1, borde
 7. Help: how to use the app
 8. Repeat last message
 9. ListenThe app reads everything aloud, wi
-10. FeelVibration for each piece, and short 
+10. FeelVibration for each piece, short mess
 11. SeeHigh contrast, larger text and bold l
 12. CalmSoft colours, no motion, flashes or 
 13. I use a screen readerVoiceOver, TalkBack
@@ -408,35 +408,37 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
   - button "Speech"
   - 'button "Help: how to use the app"': Help
 - region "Messages":
+  - text: You play White. Tap a piece, or type a move like e4.
   - button "Repeat last message"
 - main:
   - region "Play":
     - heading "Play" [level=2]
-    - grid "Chessboard. Move between squares, then activate a square to pick up or place a piece.":
-      - row "a8, black rook b8, black knight c8, black bishop d8, black queen e8, black king f8, black bishop g8, black knight h8, black rook":
-        - gridcell "a8, black rook"
-        - gridcell "b8, black knight"
-        - gridcell "c8, black bishop"
-        - gridcell "d8, black queen"
-        - gridcell "e8, black king"
-        - gridcell "f8, black bishop"
-        - gridcell "g8, black knight"
-        - gridcell "h8, black rook"
-      - row "a7, black pawn b7, black pawn c7, black pawn d7, black pawn e7, black pawn f7, black pawn g7, black pawn h7, black pawn":
-        - gridcell "a7, black pawn"
-        - gridcell "b7, black pawn"
-        - gridcell "c7, black pawn"
-        - gridcell "d7, black pawn"
-        - gridcell "e7, black pawn"
-        - gridcell "f7, black pawn"
-        - gridcell "g7, black pawn"
-        - gridcell "h7, black pawn"
+    - application "Chessboard":
+      - grid "Chessboard. Move between squares, then activate a square to pick up or place a piece.":
+        - row "a8, black rook b8, black knight c8, black bishop d8, black queen e8, black king f8, black bishop g8, black knight h8, black rook":
+          - gridcell "a8, black rook"
+          - gridcell "b8, black knight"
+          - gridcell "c8, black bishop"
+          - gridcell "d8, black queen"
+          - gridcell "e8, black king"
+          - gridcell "f8, black bishop"
+          - gridcell "g8, black knight"
+          - gridcell "h8, black rook"
+        - row "a7, black pawn b7, black pawn c7, black pawn d7, black pawn e7, black pawn f7, black pawn g7, black pawn h7, black pawn":
+          - gridcell "a7, black pawn"
+          - gridcell "b7, black pawn"
+          - gridcell "c7, black pawn"
+          - gridcell "d7, black pawn"
+          - gridcell "e7, black pawn"
+          - gridcell "f7, black pawn"
+          - gridcell "g7, black pawn"
+          - gridcell "h7, black pawn"
     - group: What the marks on the board mean
     - text: Type a move or command
     - textbox "Type a move or command":
       - /placeholder: e4, Nf3, board, help
     - button "Go"
-    - paragraph: Works with braille displays and voice dictation. Type help for every command, or press ? on the board.
+    - paragraph: Works with braille displays and voice dictation. Type help for every command, read to go to the last message, or press ? on the board.
     - group "Game tools":
       - button "Describe board"
       - button "Last move"
@@ -462,6 +464,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
   - button "Speech"
   - 'button "Help: how to use the app"': Help
 - region "Messages":
+  - text: You play White. Tap a piece, or type a move like e4.
   - button "Repeat last message"
 - main:
   - region "Learn":
@@ -544,6 +547,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
   - button "Speech"
   - 'button "Help: how to use the app"': Help
 - region "Messages":
+  - text: You play White. Tap a piece, or type a move like e4.
   - button "Repeat last message"
 - main:
   - region "Access settings":
@@ -554,7 +558,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
       - paragraph: Pick one to switch on the right settings. You can fine-tune everything below.
       - group "How do you want to play?":
         - button "Listen The app reads everything aloud, with a tone for each square."
-        - button "Feel Vibration for each piece, and short messages for braille displays."
+        - button "Feel Vibration for each piece, short messages, and Captions kept open for braille displays."
         - button "See High contrast, larger text and bold letters for pieces."
         - button "Calm Soft colours, no motion, flashes or tones, and more time."
         - button "I use a screen reader VoiceOver, TalkBack, NVDA or JAWS reads everything. App speech stays off."
@@ -680,6 +684,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
   - button "Speech"
   - 'button "Help: how to use the app"': Help
 - region "Messages":
+  - text: The rook · step 1 of 3
   - button "Repeat last message"
 - main:
   - region "Play":
@@ -690,25 +695,26 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
       - heading "The rook" [level=2]
       - paragraph: The rook moves in straight lines along files and ranks, as far as it likes. It cannot jump over other pieces.
       - paragraph: Move the rook from a1 straight up the a-file to a7.
-    - grid "Chessboard. Move between squares, then activate a square to pick up or place a piece.":
-      - row "a8, empty b8, empty c8, empty d8, empty e8, empty f8, empty g8, empty h8, black king":
-        - gridcell "a8, empty"
-        - gridcell "b8, empty"
-        - gridcell "c8, empty"
-        - gridcell "d8, empty"
-        - gridcell "e8, empty"
-        - gridcell "f8, empty"
-        - gridcell "g8, empty"
-        - gridcell "h8, black king"
-      - row "a7, empty b7, empty c7, empty d7, empty e7, empty f7, empty g7, empty h7, empty":
-        - gridcell "a7, empty"
-        - gridcell "b7, empty"
-        - gridcell "c7, empty"
-        - gridcell "d7, empty"
-        - gridcell "e7, empty"
-        - gridcell "f7, empty"
-        - gridcell "g7, empty"
-        - gridcell "h7, empty"
+    - application "Chessboard":
+      - grid "Chessboard. Move between squares, then activate a square to pick up or place a piece.":
+        - row "a8, empty b8, empty c8, empty d8, empty e8, empty f8, empty g8, empty h8, black king":
+          - gridcell "a8, empty"
+          - gridcell "b8, empty"
+          - gridcell "c8, empty"
+          - gridcell "d8, empty"
+          - gridcell "e8, empty"
+          - gridcell "f8, empty"
+          - gridcell "g8, empty"
+          - gridcell "h8, black king"
+        - row "a7, empty b7, empty c7, empty d7, empty e7, empty f7, empty g7, empty h7, empty":
+          - gridcell "a7, empty"
+          - gridcell "b7, empty"
+          - gridcell "c7, empty"
+          - gridcell "d7, empty"
+          - gridcell "e7, empty"
+          - gridcell "f7, empty"
+          - gridcell "g7, empty"
+          - gridcell "h7, empty"
     - group: What the marks on the board mean
     - button "Show hint"
     - button "Repeat goal"
@@ -716,7 +722,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
     - textbox "Type a move or command":
       - /placeholder: e4, Nf3, board, help
     - button "Go"
-    - paragraph: Works with braille displays and voice dictation. Type help for every command, or press ? on the board.
+    - paragraph: Works with braille displays and voice dictation. Type help for every command, read to go to the last message, or press ? on the board.
     - group "Game tools":
       - button "Describe board"
       - button "Last move"

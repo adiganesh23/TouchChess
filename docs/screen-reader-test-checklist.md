@@ -7,6 +7,7 @@ Use this checklist when you sit down with a student who uses a screen reader eve
 - Clear the app's data so the tutorial shows up: open the app in a private window, or clear the site's data in the browser settings.
 - Keep the app's own speech **off** for every test, except section 7.
 - Write down the device, operating system version, browser and screen reader version.
+- For a DeafBlind tester, connect their braille display, mute the screen reader's speech, and run section 8 as well.
 - Mark each row Pass, Problem (write what happened) or Not tried.
 
 ## How to start each screen reader
@@ -16,9 +17,10 @@ Use this checklist when you sit down with a student who uses a screen reader eve
 | VoiceOver | Mac, with Safari | Cmd + F5 | VO (Ctrl + Option) + Right Arrow | VO + Space |
 | VoiceOver | iPhone, with Safari | Settings → Accessibility → VoiceOver | Swipe right | Double-tap |
 | NVDA | Windows, with Chrome, Edge or Firefox | Ctrl + Alt + N | Tab, or Down Arrow in browse mode | Enter |
+| JAWS | Windows, with Chrome or Edge | Ctrl + Alt + J, or the desktop icon | Tab, or Down Arrow with the virtual cursor | Enter |
 | TalkBack | Android, with Chrome | Settings → Accessibility → TalkBack | Swipe right | Double-tap |
 
-On a computer, the board needs the screen reader's **focus mode** (NVDA) or arrow keys passed through to the page (VoiceOver usually does this inside a grid). NVDA normally switches to focus mode by itself when you Tab onto a square. Note whether it did.
+On a computer, the board needs the screen reader's **focus mode** (NVDA), **forms mode** (JAWS) or arrow keys passed through to the page (VoiceOver). The board is marked as an application, so NVDA and JAWS should switch by themselves when you Tab onto a square, and the letter keys (B, L, M, J and the rest) should reach the board rather than jumping to buttons, lists or headings. Note whether it did. If not, press NVDA + Space or, in JAWS, Enter on the square, and write that down.
 
 ## 1. First visit and tutorial
 
@@ -119,6 +121,21 @@ On a computer, the board needs the screen reader's **focus mode** (NVDA) or arro
 | 7.4 | During a long message, press X or the Stop button | Speech stops at once | |
 | 7.5 | Close the tab and open the app again | App speech is off again until it is turned on | |
 | 7.6 | Screen reader **on** and app speech **off** | The screen reader still reads every move and result | |
+
+## 8. Braille displays and DeafBlind players
+
+Run with a braille display connected. For a DeafBlind tester, mute the screen reader's speech first.
+
+| # | Do this | Expect | Result |
+|---|---|---|---|
+| 8.1 | Type e4 in "Type a move or command" and press Enter | The move shows on the display. Write down whether it did, and for how long | |
+| 8.2 | Type read and press Enter | Focus moves to the message bar, and the display shows the whole last message until you move away | |
+| 8.3 | Find the Messages region with the landmarks list (JAWS: R; NVDA: D; VoiceOver: Rotor) | The last message can be read there at any time | |
+| 8.4 | Open Captions on the Play tab and move through it | Every message so far, newest first, each with its time | |
+| 8.5 | Choose Feel on the Access tab, then make a move | Messages are shorter, and Captions stay open. Ask whether short messages still say enough | |
+| 8.6 | Tab onto the board and move with the arrows and J, O, K, T | Each square's name and piece show on the display, and no key is taken by the screen reader | |
+| 8.7 | Android with TalkBack: touch and drag across the board | Each piece has its own vibration pattern, and the square shows in braille | |
+| 8.8 | Play five moves with speech muted, using only typing, the message bar and Captions | The whole game can be followed this way. Write down anything that was missing | |
 
 ## Questions to ask the student afterwards
 

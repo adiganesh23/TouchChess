@@ -2,6 +2,13 @@
 
 See [REDESIGN.md](REDESIGN.md) for the November 2026 visual redesign.
 
+## JAWS, braille displays and DeafBlind players (15 November 2026)
+
+- **The message bar can be read, not just heard.** It used to be hidden from screen readers so that nothing was read twice. That left braille users with only the live announcement, which a display shows for a moment. The bar is now readable in the Messages region, and typing `read` moves focus to it so a display keeps the last message until you move on. Announcements are still never repeated.
+- **Letter keys reach the board in JAWS and NVDA.** The board is now an application region, so both switch to forms or focus mode on their own when you Tab onto a square. Before, B, L, M, J and the other keys could be taken by the screen reader's own quick-navigation keys.
+- **Feel setup opens Captions** and keeps messages short, because Captions are the full record for braille readers.
+- **The app's voice is the browser's default again.** The automatic "best voice" picker and sentence-by-sentence speech from 14 November were taken out.
+
 ## Playing by ear: navigation and game features (14 November 2026)
 
 Built around what slows a blind player down most: finding pieces and squares without arrowing across 64 cells.

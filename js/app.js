@@ -924,7 +924,10 @@ function flip() {
   S.flipped = !S.flipped; buildBoard();
   announce(S.flipped ? 'Board flipped. Black is now at the bottom.' : 'Board flipped. White is now at the bottom.', 'info');
 }
-const HELP = 'Type a move like e4, Nf3 or e2 e4. Other commands: board, last, history, status, danger, hint, moves g1, attacks e4, rank 4, file e, about knight, undo, flip, new, again, stop, speech on, speech off, tutorial. In lessons: next, repeat, leave.';
+const HELP = 'Type a move like e4, Nf3 or e2 e4. Other commands: board, last, history, status, danger, hint, moves g1, attacks e4, rank 4, file e, about knight, undo, flip, new, again, read, stop, speech on, speech off, tutorial. In lessons: next, repeat, leave.';
+/* For braille displays: a live announcement only flashes past, so this moves focus to the message bar,
+   where the last message stays as long as it is needed. */
+function readBar() { banner.focus(); }
 function runCommand(raw) {
   const t = raw.trim(), low = t.toLowerCase();
   if (['board', 'describe', 'd', 'b'].includes(low)) return describeBoard();
@@ -938,6 +941,7 @@ function runCommand(raw) {
   if (['help', '?'].includes(low)) return announce(HELP, 'info', { short: 'Commands are listed in Captions and on the Access tab.' });
   if (['hint', 'h'].includes(low)) return hint();
   if (['again', 'say again', 'repeat last', 'p'].includes(low) || (low === 'repeat' && !S.lesson)) return repeatLast();
+  if (['read', 'message', 'last message', 'bar'].includes(low)) return readBar();
   if (['stop', 'quiet', 'x'].includes(low)) return stopSpeech();
   if (['speech on', 'speak'].includes(low)) return setSpeech(true);
   if (['speech off', 'silent'].includes(low)) return setSpeech(false);
@@ -1046,7 +1050,7 @@ function renderFeel() {
 /* "How do you want to play?" Four main ways, plus two more specific ones. */
 const PRESETS = [
   { id: 'voice', main: true, icon: 'ear', label: 'Listen', detail: 'The app reads everything aloud, with a tone for each square.', set: { speech: true, sound: true, haptics: true, explore: true, brief: false, flash: true, calm: false, contrast: false, letters: false } },
-  { id: 'braille', main: true, icon: 'hand', label: 'Feel', detail: 'Vibration for each piece, and short messages for braille displays.', set: { speech: false, sound: false, haptics: true, explore: true, brief: true, flash: true, calm: false, contrast: false, letters: false } },
+  { id: 'braille', main: true, icon: 'hand', label: 'Feel', detail: 'Vibration for each piece, short messages, and Captions kept open for braille displays.', set: { speech: false, sound: false, haptics: true, explore: true, brief: true, flash: true, calm: false, contrast: false, letters: false, captionsOpen: true } },
   { id: 'lowvision', main: true, icon: 'eye', label: 'See', detail: 'High contrast, larger text and bold letters for pieces.', set: { speech: false, sound: false, haptics: true, explore: false, brief: false, flash: true, calm: false, contrast: true, letters: true, coords: true, textSize: 'large' } },
   { id: 'calm', main: true, icon: 'moon', label: 'Calm', detail: 'Soft colours, no motion, flashes or tones, and more time.', set: { speech: false, sound: false, haptics: false, explore: false, brief: true, flash: false, calm: true, contrast: false, letters: false } },
   { id: 'reader', icon: 'reader', label: 'I use a screen reader', detail: 'VoiceOver, TalkBack, NVDA or JAWS reads everything. App speech stays off.', set: { speech: false, sound: false, haptics: true, explore: false, brief: false, flash: true, calm: false, contrast: false, letters: false } },
