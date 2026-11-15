@@ -68,7 +68,7 @@ const HAS_SPEECH = 'speechSynthesis' in window;
 const DEFAULTS = {
   speech: false, rate: 1, volume: 1, voice: '', sound: false, haptics: true, explore: false, flash: true, brief: false,
   contrast: false, letters: false, coords: false, hints: true, calm: false,
-  theme: 'auto', textSize: 'normal', cpu: 'gentle', opponent: 'cpu', onboarded: false, captionsOpen: false
+  theme: 'auto', textSize: 'normal', cpu: 'gentle', opponent: 'cpu', side: 'w', warn: true, sqColor: false, onboarded: false, captionsOpen: false
 };
 const settings = Object.assign({}, DEFAULTS);
 function readJson(key) { try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
@@ -283,6 +283,7 @@ function render() {
     if (isT) h += `<span class="dot${p ? ' cap' : ''}" aria-hidden="true"></span>`;
     cell.innerHTML = h;
     let l = `${sq}, ${pieceName(p)}`;
+    if (settings.sqColor) l += isLight(sq) ? ', light square' : ', dark square';
     if (S.selected === sq) l += ', picked up';
     if (isT) l += p ? ', you can capture here' : ', you can move here';
     if (chk) l += ', in check';
@@ -295,7 +296,7 @@ function render() {
   $('bNew').hidden = !!S.lesson;
   $('bUndoText').textContent = S.lesson ? 'Restart step' : 'Undo';
   document.body.classList.toggle('in-lesson', !!S.lesson);
-  renderStatus();
+  renderStatus(); renderMoves(); renderGameOver();
 }
 function renderStatus() {
   const g = S.game, over = !S.lesson && g.game_over();
@@ -319,9 +320,50 @@ function setFocus(sq, moveFocus = true, feedback = true) {
 function canControl(color) {
   const t = S.game.turn();
   if (S.lesson) return color === 'w';
-  if (settings.opponent === 'cpu') return color === 'w' && t === 'w';
+  if (settings.opponent === 'cpu') return color === settings.side && t === settings.side;
   return color === t;
 }
+/* ---------- Jumping around the board without arrowing across it ----------
+   Order is reading order from your side of the board: a1, b1 ... h1, then rank 2, and so on. */
+const mySide = () => S.lesson ? 'w' : settings.opponent === 'cpu' ? settings.side : S.game.turn();
+const READING = []; for (let r = 1; r <= 8; r++) for (const f of FILES) READING.push(f + r);
+const orderFromMySide = () => mySide() === 'b' ? [...READING].reverse() : READING;
+function cycle(list, dir, what, none) {
+  if (!list.length) return announce(none, 'info');
+  const n = list.length, i = list.indexOf(S.focus), base = i < 0 ? (dir > 0 ? -1 : 0) : i;
+  const pos = (((base + dir) % n) + n) % n, next = list[pos];
+  setFocus(next, true, true);
+  announce(`${what} ${pos + 1} of ${n}.`, 'info', { speak: false, repeat: true });
+}
+const jumpPieces = (color, dir) => cycle(orderFromMySide().filter(sq => { const p = S.game.get(sq); return p && p.color === color; }), dir,
+  color === mySide() ? 'Your piece' : 'Opponent piece', color === mySide() ? 'You have no pieces on the board.' : 'The opponent has no pieces on the board.');
+function jumpKing() {
+  const sq = SQUARES.find(q => { const p = S.game.get(q); return p && p.type === 'k' && p.color === mySide(); });
+  if (!sq) return announce('There is no king for your side on this board.', 'info');
+  setFocus(sq, true, true);
+}
+function jumpTarget(dir) {
+  if (!S.selected) return announce('Pick up a piece first. Then T jumps through the squares it can go to, and Enter drops it.', 'info');
+  const list = orderFromMySide().filter(sq => S.game.moves({ square: S.selected, verbose: true }).some(m => m.to === sq));
+  cycle(list, dir, 'Can move here. Target', `The ${NAMES[S.game.get(S.selected).type]} on ${S.selected} has no legal moves.`);
+}
+/* ? on the board: what you can do right now, in one or two sentences. */
+function contextHelp() {
+  const g = S.game, p = g.get(S.focus);
+  let t;
+  if (S.busy) t = 'The computer is thinking. Wait a moment.';
+  else if (S.askBlocks) t = 'Choose what your pawn becomes from the options, or press Escape to cancel.';
+  else if (S.lesson && S.awaitNext) t = S.complete ? 'This lesson is finished. Choose the Next lesson button, or press N.' : 'Step done. Press N, or choose Next step, to carry on.';
+  else if (S.lesson && curStep().type === 'find') t = `Find ${curStep().target} and press Enter on it. Press H for a hint.`;
+  else if (S.lesson && curStep().type === 'choice') t = 'Answer the question in the lesson card above the board.';
+  else if (!S.lesson && g.game_over()) t = `The game is over. ${gameState().text} Choose New game under More, or type new.`;
+  else if (S.selected) t = `You are holding the ${NAMES[g.get(S.selected).type]} from ${S.selected}. Press T to jump through the squares it can go to, Enter to drop it, or Escape to put it back.`;
+  else if (p && canControl(p.color)) t = `You are on your ${NAMES[p.type]}. Press Enter to pick it up, or M to hear where it can go.${S.lesson ? ' Press H for a hint.' : ''}`;
+  else if (p) t = `You are on ${pieceName(p)}. It is not yours to move. Press J to jump to your pieces, or A to hear what attacks this square.`;
+  else t = `You are on ${S.focus}, an empty square. Press J to jump to your pieces, K for your king, or B to hear the whole board.${S.lesson ? ' Press H for a hint.' : ''}`;
+  announce(t, 'info', { short: t });
+}
+
 /* Legal moves for a piece even when it is not that side's turn, so learners can ask about any piece. */
 function movesFor(sq) {
   const g = S.game, p = g.get(sq);
@@ -396,7 +438,10 @@ function gameState() {
 }
 function announceMove(m, byCpu) {
   const st = gameState(), lead = byCpu ? 'Computer: ' : '';
-  announce(`${lead}${describeMove(m)} ${st.text}`, st.level, { haptic: st.level === 'info' ? PAT[m.piece] : null });
+  // Warn the side about to move, when a person is about to move: after the computer's move, or after every move with two players.
+  const warn = !st.over && (byCpu || settings.opponent === 'human') ? dangerWarning(S.game.turn()) : '';
+  announce(`${lead}${describeMove(m)} ${st.text}${warn}`, st.level, { haptic: st.level === 'info' ? PAT[m.piece] : null });
+  renderGameOver();
 }
 /* A moved piece slides from its old square (200ms). Never with reduced motion or Calm mode. */
 const motionOK = () => !settings.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -417,7 +462,7 @@ function saveGame() {
 }
 function maybeCpu() {
   const g = S.game;
-  if (S.lesson || g.game_over() || settings.opponent !== 'cpu' || g.turn() !== 'b') return;
+  if (S.lesson || g.game_over() || settings.opponent !== 'cpu' || g.turn() === settings.side) return;
   S.busy = true; renderStatus();
   S.timer = setTimeout(() => {
     const r = cpuPick();
@@ -473,14 +518,10 @@ function tryMove(from, to, promo) {
 /* ---------- Computer opponent ---------- */
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function material(g) { let s = 0; for (const sq of SQUARES) { const p = g.get(sq); if (p) s += (p.color === 'b' ? 1 : -1) * VALUE[p.type]; } return s; }
-function cpuPick() {
-  const g = S.game, moves = shuffle(g.moves({ verbose: true }));
-  if (!moves.length) return null;
-  if (settings.cpu === 'gentle') {
-    const caps = moves.filter(m => m.captured);
-    return (caps.length && Math.random() < 0.6) ? caps.sort((a, b) => VALUE[b.captured] - VALUE[a.captured])[0] : moves[0];
-  }
-  let best = moves[0], bestS = -Infinity;
+/* Two plies deep: the best move for the side to move, judged by material after the reply. */
+function bestMove(g) {
+  const moves = shuffle(g.moves({ verbose: true })), sign = g.turn() === 'b' ? 1 : -1;
+  let best = moves[0] || null, bestS = -Infinity;
   for (const m of moves) {
     g.move(m);
     let s;
@@ -488,13 +529,50 @@ function cpuPick() {
     else if (g.in_draw()) s = 0;
     else {
       let worst = Infinity;
-      for (const r of g.moves({ verbose: true })) { g.move(r); const v = g.in_checkmate() ? -1e6 : material(g); g.undo(); if (v < worst) worst = v; }
+      for (const r of g.moves({ verbose: true })) {
+        g.move(r);
+        let v = g.in_checkmate() ? -1e6 : sign * material(g);
+        // If the reply captured something, we may take straight back on that square. Without this, every exchange looks like a loss.
+        if (r.captured && v > -1e6) for (const x of g.moves({ verbose: true })) {
+          if (x.to !== r.to) continue;
+          g.move(x); const w = g.in_checkmate() ? 1e6 : sign * material(g); g.undo();
+          if (w > v) v = w;
+        }
+        g.undo(); if (v < worst) worst = v;
+      }
       s = worst === Infinity ? 0 : worst;
     }
     g.undo();
+    // Tie-breaks worth less than a pawn: the centre, bringing out knights and bishops, castling, not wandering with the king or queen early.
+    if (['d4', 'e4', 'd5', 'e5'].includes(m.to)) s += 30;
+    if ((m.piece === 'n' || m.piece === 'b') && /[18]$/.test(m.from)) s += 25;
+    if (m.flags.includes('k') || m.flags.includes('q')) s += 40;
+    if ((m.piece === 'k' && !m.flags.includes('k') && !m.flags.includes('q')) || (m.piece === 'q' && g.history().length < 10)) s -= 20;
+    if (m.piece === 'p' && /^[abgh]/.test(m.from)) s -= 10;
     if (s > bestS) { bestS = s; best = m; }
   }
   return best;
+}
+function cpuPick() {
+  const g = S.game, moves = shuffle(g.moves({ verbose: true }));
+  if (!moves.length) return null;
+  if (settings.cpu === 'gentle') {
+    const caps = moves.filter(m => m.captured);
+    return (caps.length && Math.random() < 0.6) ? caps.sort((a, b) => VALUE[b.captured] - VALUE[a.captured])[0] : moves[0];
+  }
+  return bestMove(g);
+}
+/* A suggestion in a game. It marks the piece and says where to put it; the player still makes the move. */
+function gameHint() {
+  const g = S.game;
+  if (g.game_over()) return announce(`The game is over. ${gameState().text}`, 'info');
+  if (!canControl(g.turn())) return announce('Wait for your turn, then press H for a suggestion.', 'info');
+  const m = bestMove(g);
+  if (!m) return announce('There are no legal moves.', 'info');
+  S.hint = m.from; S.selected = null; render();
+  const why = m.captured ? `It captures the ${NAMES[m.captured]}.` : m.san.includes('#') ? 'It is checkmate.' : m.san.includes('+') ? 'It gives check.' : m.flags.includes('k') || m.flags.includes('q') ? 'It keeps your king safe.' : '';
+  announce(`Suggestion: ${NAMES[m.piece]} from ${m.from} to ${m.to}. ${why} The ${NAMES[m.piece]} is outlined on the board.`.replace('  ', ' '), 'info',
+    { short: `Try ${NAMES[m.piece]} ${m.from} to ${m.to}. ${why}`.trim() });
 }
 
 /* ---------- Lessons and the tutorial ---------- */
@@ -649,7 +727,7 @@ function nextStep() {
   focusLessonText('lcFeedback');
 }
 function hint() {
-  if (!S.lesson) return announce('Hints are for lessons. In a game, pick up a piece to find out where it can go.', 'info');
+  if (!S.lesson) return gameHint();
   if (S.awaitNext) return announce('Choose Next step to carry on.', 'info');
   const st = curStep();
   if (st.type === 'choice') return announce(`Read the question again: ${st.goal}`, 'info');
@@ -712,10 +790,10 @@ function lastMove() {
   tourEvent('last');
 }
 /* Which pieces of `color` bear on sq. Pins are ignored: a pinned piece still attacks. */
-function attackersOf(sq, color) {
+function attackerList(sq, color) {
   const g = S.game, tf = FILES.indexOf(sq[0]), tr = +sq[1], res = [];
   const at = (f, r) => (f >= 0 && f < 8 && r >= 1 && r <= 8) ? g.get(FILES[f] + r) : undefined;
-  const push = (p, f, r) => { res.push(`${COLOR[p.color].toLowerCase()} ${NAMES[p.type]} on ${FILES[f]}${r}`); };
+  const push = (p, f, r) => { res.push({ p, sq: FILES[f] + r }); };
   const pawnFrom = color === 'w' ? tr - 1 : tr + 1;
   for (const f of [tf - 1, tf + 1]) { const p = at(f, pawnFrom); if (p && p.type === 'p' && p.color === color) push(p, f, pawnFrom); }
   for (const [x, y] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) { const p = at(tf + x, tr + y); if (p && p.type === 'n' && p.color === color) push(p, tf + x, tr + y); }
@@ -731,6 +809,32 @@ function attackersOf(sq, color) {
   }
   return res;
 }
+const attackersOf = (sq, color) => attackerList(sq, color).map(a => `${COLOR[a.p.color].toLowerCase()} ${NAMES[a.p.type]} on ${a.sq}`);
+/* Pieces of `color` that could be lost: attacked, and either undefended or attacked by something cheaper. Most valuable first. */
+function dangers(color) {
+  const g = S.game, other = color === 'w' ? 'b' : 'w', out = [];
+  for (const sq of SQUARES) {
+    const p = g.get(sq);
+    if (!p || p.color !== color || p.type === 'k') continue;
+    const att = attackerList(sq, other);
+    if (!att.length) continue;
+    const cheapest = att.reduce((a, b) => VALUE[a.p.type] <= VALUE[b.p.type] ? a : b);
+    const defended = attackerList(sq, color).length > 0;
+    if (!defended || VALUE[cheapest.p.type] < VALUE[p.type]) out.push({ sq, p, by: cheapest, defended });
+  }
+  return out.sort((a, b) => VALUE[b.p.type] - VALUE[a.p.type]);
+}
+const dangerText = d => `your ${NAMES[d.p.type]} on ${d.sq} can be taken by the ${NAMES[d.by.p.type]} on ${d.by.sq}${d.defended ? '' : ' and nothing defends it'}`;
+function dangerWarning(color) {
+  if (!settings.warn || S.lesson) return '';
+  const d = dangers(color);
+  return d.length ? ` Careful: ${dangerText(d[0])}.` : '';
+}
+function dangerReport() {
+  const color = S.lesson ? 'w' : settings.opponent === 'cpu' ? settings.side : S.game.turn();
+  const d = dangers(color);
+  announce(d.length ? `In danger: ${d.map(dangerText).join('; ')}.` : 'None of your pieces can be taken for free right now.', 'info', { short: d.length ? `In danger: ${d.map(x => `${NAMES[x.p.type]} ${x.sq}`).join(', ')}.` : 'Nothing in danger.' });
+}
 function attackers(sq) {
   const all = [...attackersOf(sq, 'w'), ...attackersOf(sq, 'b')];
   announce(all.length ? `${sq} is attacked by ${all.join(', ')}.` : `Nothing attacks ${sq}.`, 'info');
@@ -741,6 +845,45 @@ function listMoves(sq) {
   const t = listTargets(sq);
   announce(`${cap(pieceName(p))} on ${sq}: ${t ? 'can go to ' + t : 'no legal moves'}${p.color !== S.game.turn() ? ' when it is ' + COLOR[p.color] + '\'s turn' : ''}.`, 'info');
   tourEvent('moves');
+}
+/* The whole game in plain words, for the Moves card and the history command. */
+function moveWords(m) {
+  if (m.flags.includes('k')) return 'castles king side';
+  if (m.flags.includes('q')) return 'castles queen side';
+  return `${NAMES[m.piece]} ${m.from} to ${m.to}${m.captured ? ', takes ' + NAMES[m.captured] : ''}${m.promotion ? ', becomes ' + NAMES[m.promotion] : ''}${m.san.includes('#') ? ', checkmate' : m.san.includes('+') ? ', check' : ''}`;
+}
+function renderMoves() {
+  const box = $('moveList'), h = S.lesson ? [] : S.game.history({ verbose: true });
+  $('moveCount').textContent = h.length ? `${Math.ceil(h.length / 2)} ${h.length > 2 ? 'moves' : 'move'}` : 'no moves yet';
+  box.innerHTML = '';
+  for (let i = 0; i < h.length; i += 2) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="mv-n" aria-hidden="true">${i / 2 + 1}.</span><span class="mv-w">${cap(moveWords(h[i]))}</span>${h[i + 1] ? `<span class="mv-b">${cap(moveWords(h[i + 1]))}</span>` : ''}`;
+    li.setAttribute('aria-label', `Move ${i / 2 + 1}. White ${moveWords(h[i])}.${h[i + 1] ? ' Black ' + moveWords(h[i + 1]) + '.' : ''}`);
+    box.appendChild(li);
+  }
+  $('moveEmpty').hidden = h.length > 0;
+}
+function history() {
+  const h = S.game.history({ verbose: true });
+  if (!h.length) return announce('No moves yet.', 'info');
+  const words = [];
+  for (let i = 0; i < h.length; i += 2) words.push(`${i / 2 + 1}. White ${moveWords(h[i])}${h[i + 1] ? ', Black ' + moveWords(h[i + 1]) : ''}`);
+  const n = plural(Math.ceil(h.length / 2), 'move');
+  announce(`${n} so far. ${words.join('. ')}.`, 'info', { short: `${n} so far. The full list is in the Moves card.` });
+}
+/* When a game ends: a clear result, and the two things you can do next. */
+function renderGameOver() {
+  const over = !S.lesson && S.game.game_over(), card = $('gameOver');
+  card.hidden = !over;
+  if (!over) return;
+  const st = gameState(), mate = S.game.in_checkmate(), winner = S.game.turn() === 'w' ? 'b' : 'w';
+  const me = settings.opponent === 'cpu' ? settings.side : null;
+  const won = mate && me ? winner === me : null;
+  card.dataset.result = won === true || (mate && won === null) ? 'won' : won === false ? 'lost' : 'draw';
+  $('goTitle').textContent = won === true ? 'You won!' : won === false ? 'Checkmate. The computer won.' : mate ? `Checkmate. ${COLOR[winner]} wins.` : 'It is a draw.';
+  const n = plural(Math.ceil(S.game.history().length / 2), 'move');
+  $('goText').textContent = mate ? `${n}. ${me ? 'Choose New game to play again, or review how it went.' : ''}`.trim() : `${st.text} ${n}.`;
 }
 function status() {
   const start = { p: 8, n: 2, b: 2, r: 2, q: 1, k: 1 }, left = { w: {}, b: {} };
@@ -755,7 +898,7 @@ function undo() {
   const g = S.game;
   if (!g.history().length) return announce('Nothing to undo.', 'info');
   g.undo();
-  if (settings.opponent === 'cpu' && g.turn() === 'b' && g.history().length) g.undo();
+  if (settings.opponent === 'cpu' && g.turn() !== settings.side && g.history().length) g.undo();
   const h = g.history({ verbose: true });
   S.last = h[h.length - 1] || null; S.selected = null; S.hint = null;
   saveGame(); render();
@@ -763,9 +906,12 @@ function undo() {
 }
 function newGame() {
   clearPending();
-  S.game.reset(); S.selected = null; S.last = null; S.hint = null; S.focus = 'e2';
+  const black = settings.opponent === 'cpu' && settings.side === 'b';
+  S.game.reset(); S.selected = null; S.last = null; S.hint = null; S.focus = black ? 'e7' : 'e2';
+  if (S.flipped !== black) { S.flipped = black; buildBoard(); }
   saveGame(); render();
-  announce(settings.opponent === 'cpu' ? 'New game. You play White against the computer. Your move.' : 'New game for two players. White moves first.', 'info');
+  announce(settings.opponent === 'cpu' ? (black ? 'New game. You play Black against the computer. The computer moves first.' : 'New game. You play White against the computer. Your move.') : 'New game for two players. White moves first.', 'info');
+  maybeCpu();
 }
 const gameInProgress = () => !S.lesson && S.game.history().length > 0 && !S.game.game_over();
 async function confirmReplaceGame(title, returnTo) {
@@ -778,11 +924,14 @@ function flip() {
   S.flipped = !S.flipped; buildBoard();
   announce(S.flipped ? 'Board flipped. Black is now at the bottom.' : 'Board flipped. White is now at the bottom.', 'info');
 }
-const HELP = 'Type a move like e4, Nf3 or e2 e4. Other commands: board, last, status, moves g1, attacks e4, rank 4, file e, about knight, undo, flip, new, again, stop, speech on, speech off, tutorial. In lessons: hint, next, repeat, leave.';
+const HELP = 'Type a move like e4, Nf3 or e2 e4. Other commands: board, last, history, status, danger, hint, moves g1, attacks e4, rank 4, file e, about knight, undo, flip, new, again, stop, speech on, speech off, tutorial. In lessons: next, repeat, leave.';
 function runCommand(raw) {
   const t = raw.trim(), low = t.toLowerCase();
   if (['board', 'describe', 'd', 'b'].includes(low)) return describeBoard();
   if (['last', 'l'].includes(low)) return lastMove();
+  if (['history', 'moves', 'game', 'list'].includes(low)) return history();
+  if (['danger', 'threats', 'safe', 'w'].includes(low)) return dangerReport();
+  if (['what now', 'what can i do', 'now'].includes(low)) return contextHelp();
   if (['status', 'turn', 's'].includes(low)) return status();
   if (low === 'undo') return undo();
   if (low === 'flip') return flip();
@@ -943,6 +1092,8 @@ const OPTS = [
   { k: 'brief', g: 'messages', t: 'Short messages', d: 'Keeps spoken and braille messages to the point. Everything in full is still in Captions.', tags: ['Braille', 'Processing'] },
   { k: 'flash', g: 'messages', t: 'Visual alerts', d: 'Check and checkmate light up the board edge. The message bar at the top changes for every alert, and every sound is written in Captions.', tags: ['Deaf', 'Hard of hearing'] },
   { k: 'calm', g: 'messages', t: 'Calm mode', d: 'Softer colours, no flashing, no tones, slower voice and a slower computer opponent.', tags: ['Sensory sensitivity', 'Autism', 'ADHD'] },
+  { k: 'warn', g: 'game', t: 'Warn me when a piece is in danger', d: 'After the other side moves, you hear if one of your pieces can be taken for free. Press W on the board to hear every piece in danger.', tags: ['Learning'] },
+  { k: 'sqColor', g: 'messages', t: 'Say light or dark square', d: 'Adds the square\'s colour to its name, like "e4, empty, light square". Handy for learning where bishops can go.', tags: ['Blind', 'Learning'] },
   { k: 'cpu', g: 'game', type: 'select', t: 'Computer strength', d: 'Gentle mostly plays at random. Thinking looks two moves ahead and keeps its pieces safe.', tags: ['Everyone'], choices: [['gentle', 'Gentle'], ['think', 'Thinking']] }
 ];
 function control(o, id) {
@@ -1061,6 +1212,8 @@ function applySettings() {
   if (settings.theme === 'auto') root.removeAttribute('data-theme'); else root.dataset.theme = settings.theme;
   if (settings.textSize === 'normal') root.removeAttribute('data-text'); else root.dataset.text = settings.textSize;
   $('oppCpu').checked = settings.opponent === 'cpu'; $('oppHuman').checked = settings.opponent === 'human';
+  $('sideW').checked = settings.side !== 'b'; $('sideB').checked = settings.side === 'b';
+  $('sidePanel').hidden = settings.opponent !== 'cpu';
   render();
 }
 
@@ -1097,7 +1250,9 @@ boardEl.addEventListener('keydown', e => {
     if (S.selected) { S.selected = null; render(); announce('Piece put back.', 'info'); }
     return;
   } else {
-    const fn = { m: () => listMoves(S.focus), a: () => attackers(S.focus), b: describeBoard, d: describeBoard, l: lastMove, h: hint, r: () => describeRank(S.focus[1]), f: () => describeFile(S.focus[0]), s: status, n: nextStep, p: repeatLast, x: () => stopSpeech() }[k.toLowerCase()];
+    const back = e.shiftKey ? -1 : 1;
+    const fn = { m: () => listMoves(S.focus), a: () => attackers(S.focus), b: describeBoard, d: describeBoard, l: lastMove, h: hint, r: () => describeRank(S.focus[1]), f: () => describeFile(S.focus[0]), s: status, n: nextStep, p: repeatLast, x: () => stopSpeech(),
+      j: () => jumpPieces(mySide(), back), o: () => jumpPieces(mySide() === 'w' ? 'b' : 'w', back), k: jumpKing, t: () => jumpTarget(back), '?': contextHelp, w: dangerReport }[k === '?' ? k : k.toLowerCase()];
     if (fn) { e.preventDefault(); fn(); }
     return;
   }
@@ -1105,6 +1260,7 @@ boardEl.addEventListener('keydown', e => {
   if (f < 0 || f > 7 || r < 1 || r > 8) { buzz(PAT.edge); return announce('Edge of the board.', 'info'); }
   setFocus(FILES[f] + r, true, true);
 });
+boardEl.addEventListener('focusin', e => { const c = e.target.closest('.sq'); if (c && c.dataset.sq !== S.focus) setFocus(c.dataset.sq, false, false); });
 $('skipBoard').addEventListener('click', e => { e.preventDefault(); if (!settings.onboarded) { settings.onboarded = true; save(); } show('play', false); cells[S.focus].focus(); });
 $('skipMain').addEventListener('click', e => { e.preventDefault(); $('main').focus(); });
 $('cmdForm').addEventListener('submit', e => { e.preventDefault(); const v = $('cmdInput').value; if (!v.trim()) return; $('cmdInput').value = ''; runCommand(v); });
@@ -1112,6 +1268,8 @@ $('bDescribe').onclick = describeBoard; $('bLast').onclick = lastMove; $('bUndo'
 $('bFlip').onclick = flip;
 $('bNew').onclick = requestNewGame;
 $('bRepeat').onclick = repeatLast;
+$('goNew').onclick = () => { newGame(); cells[S.focus].focus(); };
+$('goReview').onclick = () => { $('movesBox').open = true; $('moveList').focus(); $('movesBox').scrollIntoView({ block: 'nearest' }); };
 $('bStop').onclick = () => stopSpeech();
 $('bSpeech').onclick = () => setSpeech(!settings.speech);
 $('bTour').onclick = () => startTour($('bTour'));
@@ -1120,6 +1278,12 @@ document.querySelectorAll('input[name=opp]').forEach(r => r.addEventListener('ch
   applySettings();  // keep the old choice showing until the switch is confirmed
   if (!await confirmReplaceGame('Change opponent?', r)) return;
   settings.opponent = value; save(); applySettings(); newGame();
+}));
+document.querySelectorAll('input[name=side]').forEach(r => r.addEventListener('change', async () => {
+  const value = r.value;
+  applySettings();
+  if (!await confirmReplaceGame('Play as ' + (value === 'b' ? 'Black' : 'White') + '?', r)) return;
+  settings.side = value; save(); applySettings(); newGame();
 }));
 $('lcHint').onclick = hint; $('lcRepeat').onclick = repeatGoal;
 $('lcExit').onclick = exitLesson; $('lcNext').onclick = nextStep; $('lcBack').onclick = exitLesson;
@@ -1155,6 +1319,7 @@ function restoreGame() {
 if ('ResizeObserver' in window) new ResizeObserver(([e]) => document.documentElement.style.setProperty('--bar-h', Math.ceil(e.contentRect.height) + 'px')).observe(document.querySelector('.banner-bar'));
 
 const resumed = restoreGame();
+if (settings.opponent === 'cpu' && settings.side === 'b') { S.flipped = true; if (!resumed) S.focus = 'e7'; }
 buildBoard(); renderLessons(); renderFeel(); renderPresets(); renderOpts(); applySettings(); paintIcons(); syncControls();
 if (HAS_SPEECH) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1162,8 +1327,12 @@ if (resumed) {
   const st = gameState();
   banner.textContent = `Welcome back. ${st.text}`;
   logAdd(`Welcome back. Your game was saved. ${describeMove(S.last)} ${st.text}`, 'info');
-  maybeCpu();
-} else logAdd('Welcome. You play White. Tap a piece, use the arrow keys, or type a move like e4.', 'info');
+} else {
+  const black = settings.opponent === 'cpu' && settings.side === 'b';
+  banner.textContent = black ? 'You play Black. The computer moves first.' : 'You play White. Tap a piece, or type a move like e4.';
+  logAdd(`Welcome. ${banner.textContent} Press ? on the board to hear what you can do.`, 'info');
+}
+maybeCpu();
 /* First visit: one question, then an offer of the tour. Nothing here is a pop-up, and Skip is always there. */
 function startWelcome() {
   $('welPick').hidden = false; $('welDone').hidden = true;
@@ -1183,7 +1352,7 @@ function leaveWelcome(tour) {
   settings.onboarded = true; save();
   if (tour) return startTour(null);
   show('play', false); cells[S.focus].focus();
-  announce('Your move. You play White against the computer. Press Help at the top any time.', 'info', { short: 'Your move. You play White.' });
+  announce('Your move. You play White against the computer. Press ? on the board any time to hear what you can do.', 'info', { short: 'Your move. You play White.' });
 }
 $('welSkip').onclick = () => leaveWelcome(false);
 $('welTour').onclick = () => leaveWelcome(true);

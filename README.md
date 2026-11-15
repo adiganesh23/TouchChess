@@ -59,7 +59,9 @@ No Live Server? Run this in the VS Code terminal instead (needs Node.js):
 | Settings and their default values | `const DEFAULTS` and `const OPTS` in `js/app.js` |
 | What the screen reader says on each square | `function render` (the `aria-label`) |
 | Typed commands | `function runCommand` |
-| Computer opponent | `function cpuPick` |
+| Computer opponent and move suggestions | `function bestMove` and `function cpuPick` |
+| Danger warnings | `function dangers` |
+| Jump keys (J, O, K, T) and ? help | `function cycle`, `function contextHelp` |
 | Tones (pitch per rank, pan per file) | `function tone` |
 
 If you change a cached file list, or add a file, update `FILES` in `sw.js`.

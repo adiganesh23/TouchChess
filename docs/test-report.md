@@ -2,11 +2,11 @@
 
 Written by `tests/test_app.py`. Run it again after any change.
 
-**428 of 428 checks passed.**
+**476 of 476 checks passed.**
 
 ## axe-core
 
-107 page states checked against WCAG 2.0, 2.1 and 2.2 A and AA rules plus axe best practices. Violations found: **0**.
+119 page states checked against WCAG 2.0, 2.1 and 2.2 A and AA rules plus axe best practices. Violations found: **0**.
 
 
 ## Contrast
@@ -303,13 +303,15 @@ Ratios measured from the colours the page actually uses. Text needs 4.5:1, borde
 7. Help: how to use the app
 8. Repeat last message
 9. e2, white pawn (gridcell)
-10. Type a move or command
-11. Go
-12. Describe board
-13. Last move
-14. Undo
-15. More
-16. Captions every message, newest first
+10. What the marks on the board mean
+11. Type a move or command
+12. Go
+13. Describe board
+14. Last move
+15. Undo
+16. More
+17. Moves no moves yet
+18. Captions every message, newest first
 
 ### learn
 
@@ -380,9 +382,11 @@ Ratios measured from the colours the page actually uses. Text needs 4.5:1, borde
 31. Short messages (switch)
 32. Visual alerts (switch)
 33. Calm mode (switch)
-34. Computer strength
-35. If the app's speech does not work
-36. Keyboard and braille keyboard shortcuts
+34. Say light or dark square (switch)
+35. Warn me when a piece is in danger (switch)
+36. Computer strength
+37. If the app's speech does not work
+38. Keyboard and braille keyboard shortcuts
 
 ## Accessibility tree
 
@@ -427,16 +431,18 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
         - gridcell "f7, black pawn"
         - gridcell "g7, black pawn"
         - gridcell "h7, black pawn"
+    - group: What the marks on the board mean
     - text: Type a move or command
     - textbox "Type a move or command":
       - /placeholder: e4, Nf3, board, help
     - button "Go"
-    - paragraph: Works with braille displays and voice dictation. Type help for every command.
+    - paragraph: Works with braille displays and voice dictation. Type help for every command, or press ? on the board.
     - group "Game tools":
       - button "Describe board"
       - button "Last move"
       - button "Undo"
       - button "More"
+    - group: Moves no moves yet
     - group: Captions every message, newest first
 ```
 
@@ -638,8 +644,16 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
       - switch "Calm mode"
       - paragraph: Softer colours, no flashing, no tones, slower voice and a slower computer opponent.
       - paragraph: "Helps with: Sensory sensitivity, Autism, ADHD"
+      - text: Say light or dark square
+      - switch "Say light or dark square"
+      - paragraph: Adds the square's colour to its name, like "e4, empty, light square". Handy for learning where bishops can go.
+      - paragraph: "Helps with: Blind, Learning"
     - region "Game":
       - heading "Game" [level=3]
+      - text: Warn me when a piece is in danger
+      - switch "Warn me when a piece is in danger" [checked]
+      - paragraph: After the other side moves, you hear if one of your pieces can be taken for free. Press W on the board to hear every piece in danger.
+      - paragraph: "Helps with: Learning"
       - text: Computer strength
       - combobox "Computer strength":
         - option "Gentle" [selected]
@@ -695,18 +709,20 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
         - gridcell "f7, empty"
         - gridcell "g7, empty"
         - gridcell "h7, empty"
+    - group: What the marks on the board mean
     - button "Show hint"
     - button "Repeat goal"
     - text: Type a move or command
     - textbox "Type a move or command":
       - /placeholder: e4, Nf3, board, help
     - button "Go"
-    - paragraph: Works with braille displays and voice dictation. Type help for every command.
+    - paragraph: Works with braille displays and voice dictation. Type help for every command, or press ? on the board.
     - group "Game tools":
       - button "Describe board"
       - button "Last move"
       - button "Restart step"
       - button "More"
+    - group: Moves no moves yet
     - group: Captions every message, newest first
 ```
 

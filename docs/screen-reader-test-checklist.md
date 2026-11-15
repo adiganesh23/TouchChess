@@ -51,6 +51,18 @@ On a computer, the board needs the screen reader's **focus mode** (NVDA) or arro
 | 2.5 | Press A on e4 after a few moves | The attackers of e4 are listed | |
 | 2.6 | Tab off the board, then Shift + Tab back | You return to the same square, not a8 | |
 
+## 2a. Getting around fast (the keys built for screen reader users)
+
+| # | Do this | Expect | Result |
+|---|---|---|---|
+| 2a.1 | On the board, press J several times, then Shift+J | Each press lands on one of your pieces and says its square and name, then "Your piece 3 of 16". Shift+J goes back | |
+| 2a.2 | Press K | You land on your king | |
+| 2a.3 | Press O | You land on an opponent's piece, with "Opponent piece 1 of 16" | |
+| 2a.4 | Pick up the knight on g1 (Enter), press T, T, then Enter | T lands on f3 "you can move here", then h3, and Enter makes the move. Nothing is read twice | |
+| 2a.5 | Press ? on an empty square, on your piece, and while holding a piece | Each time, one or two sentences that fit the situation | |
+| 2a.6 | Press W | Either "None of your pieces can be taken for free right now" or a list | |
+| 2a.7 | Press H during a game | "Suggestion: knight from g1 to f3 ..." and the piece is outlined. Ask the student whether the suggestion made sense | |
+
 ## 3. Playing a game
 
 | # | Do this | Expect | Result |
@@ -63,6 +75,10 @@ On a computer, the board needs the screen reader's **focus mode** (NVDA) or arro
 | 3.6 | Open Game options, then choose New game mid-game | A confirmation appears in the page with focus on it. "Keep playing" keeps the game. You can Tab away from it, so you are not trapped | |
 | 3.7 | Choose Undo | The move is taken back and announced | |
 | 3.8 | Reload the page | "Welcome back" appears and the game is still there | |
+| 3.9 | Let the opponent attack an undefended piece | The move is announced, then "Careful: your ... can be taken by ..." in the same message | |
+| 3.10 | Type `history` | The game is read as "1. White pawn e2 to e4, Black pawn e7 to e5 ..." | |
+| 3.11 | Finish a game (or load one that is over) | A game-over card is read with the result, then New game and Review the moves. Review puts focus in the move list | |
+| 3.12 | In More options, choose "You play: Black" and confirm | The board flips, the computer's first move is announced, and J reads your pieces from Black's side | |
 
 ## 4. Lessons
 

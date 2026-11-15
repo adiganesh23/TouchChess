@@ -113,6 +113,18 @@
             <span class="mode-pill" id="modePill">You vs computer</span>
             <span class="readout" id="readout"></span>
           </div>
+          <details class="legend" id="legendBox">
+            <summary>What the marks on the board mean</summary>
+            <ul>
+              <li><span class="lg lg-sel" aria-hidden="true"></span>Thick ring: the piece you picked up</li>
+              <li><span class="lg lg-dot" aria-hidden="true"></span>Dot: it can move here</li>
+              <li><span class="lg lg-cap" aria-hidden="true"></span>Dashed ring: it can capture here</li>
+              <li><span class="lg lg-last" aria-hidden="true"></span>Dashed border: part of the last move</li>
+              <li><span class="lg lg-check" aria-hidden="true"></span>Stripes: this king is in check</li>
+              <li><span class="lg lg-hint" aria-hidden="true"></span>Yellow outline: a hint</li>
+            </ul>
+            <p class="hint-text">Screen readers hear each of these as words on the square itself.</p>
+          </details>
         </div>
 
         <div class="lc-tools" id="lessonActions" hidden>
@@ -128,13 +140,23 @@
           <div class="ask-options" id="askOptions"></div>
         </section>
 
+        <section class="card game-over" id="gameOver" aria-labelledby="goTitle" data-result="draw" hidden>
+          <span class="go-badge" aria-hidden="true"></span>
+          <h2 id="goTitle">Game over</h2>
+          <p id="goText"></p>
+          <div class="lc-actions">
+            <button class="btn primary big" type="button" id="goNew">New game</button>
+            <button class="btn" type="button" id="goReview">Review the moves</button>
+          </div>
+        </section>
+
         <div class="cmd-box">
           <label class="label" for="cmdInput">Type a move or command</label>
           <form class="cmd" id="cmdForm" autocomplete="off">
             <input id="cmdInput" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e4, Nf3, board, help" aria-describedby="cmdHelp">
             <button class="btn primary" type="submit">Go</button>
           </form>
-          <p id="cmdHelp" class="hint-text">Works with braille displays and voice dictation. Type help for every command.</p>
+          <p id="cmdHelp" class="hint-text">Works with braille displays and voice dictation. Type help for every command, or press ? on the board.</p>
         </div>
 
         <div class="toolbar" role="group" aria-label="Game tools">
@@ -161,7 +183,20 @@
               <label><input type="radio" name="opp" id="oppHuman" value="human"><span>Friend on this device</span></label>
             </div>
           </div>
+          <div id="sidePanel">
+            <span class="label" id="sideL">You play</span>
+            <div class="seg" role="radiogroup" aria-labelledby="sideL">
+              <label><input type="radio" name="side" id="sideW" value="w"><span>White, moves first</span></label>
+              <label><input type="radio" name="side" id="sideB" value="b"><span>Black, computer starts</span></label>
+            </div>
+          </div>
         </section>
+
+        <details class="card moves" id="movesBox">
+          <summary><span class="ic" data-icon="last" aria-hidden="true"></span>Moves <span class="sum-note" id="moveCount">no moves yet</span></summary>
+          <p class="hint-text" id="moveEmpty">No moves yet. The whole game will be listed here in plain words.</p>
+          <ol class="move-list" id="moveList" aria-label="Moves played, in order" tabindex="0"></ol>
+        </details>
 
         <details class="card captions" id="capBox">
           <summary><span class="ic" data-icon="captions" aria-hidden="true"></span>Captions <span class="sum-note">every message, newest first</span></summary>
@@ -251,6 +286,12 @@
         <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
         <tbody>
         <tr><td><kbd>Arrows</kbd></td><td>Move around the board</td></tr>
+        <tr><td><kbd>J</kbd> <kbd>Shift</kbd>+<kbd>J</kbd></td><td>Jump to your next or previous piece</td></tr>
+        <tr><td><kbd>O</kbd> <kbd>Shift</kbd>+<kbd>O</kbd></td><td>Jump to the opponent's next or previous piece</td></tr>
+        <tr><td><kbd>K</kbd></td><td>Jump to your king</td></tr>
+        <tr><td><kbd>T</kbd> <kbd>Shift</kbd>+<kbd>T</kbd></td><td>After picking up a piece, jump through the squares it can go to</td></tr>
+        <tr><td><kbd>?</kbd></td><td>What can I do right now?</td></tr>
+        <tr><td><kbd>W</kbd></td><td>Which of my pieces are in danger?</td></tr>
         <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Jump to the start or end of this rank</td></tr>
         <tr><td><kbd>Enter</kbd> <kbd>Space</kbd></td><td>Pick up a piece, then place it</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>Put the piece back down, and stop speech</td></tr>
@@ -263,12 +304,12 @@
         <tr><td><kbd>S</kbd></td><td>Whose turn is it, and what has been captured?</td></tr>
         <tr><td><kbd>P</kbd></td><td>Say the last message again</td></tr>
         <tr><td><kbd>X</kbd></td><td>Stop the app's speech</td></tr>
-        <tr><td><kbd>H</kbd></td><td>Lesson hint</td></tr>
+        <tr><td><kbd>H</kbd></td><td>Hint: in a lesson, the next step; in a game, a suggested move</td></tr>
         <tr><td><kbd>N</kbd></td><td>Next lesson step</td></tr>
         </tbody>
       </table>
       </div>
-      <p class="flush">In the command box you can also type: board, last, status, undo, flip, new, again, stop, speech on, speech off, tutorial, hint, next, repeat, leave, moves e2, attacks e4, rank 4, file e, about knight.</p>
+      <p class="flush">In the command box you can also type: board, last, history, status, danger, hint, undo, flip, new, again, stop, speech on, speech off, tutorial, next, repeat, leave, moves e2, attacks e4, rank 4, file e, about knight.</p>
     </details>
   </section>
 </main>

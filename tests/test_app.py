@@ -205,6 +205,102 @@ def test_lessons(browser):
     check('the king can never be captured', 'black king' in label(p, 'h7'))
 
 
+def test_features(browser):
+    # Jumping around the board instead of arrowing
+    p = open_page(browser, settings={'opponent': 'human'})
+    p.click('#sq-e2'); p.keyboard.press('Escape')
+    p.keyboard.press('j')
+    check('J jumps to your next piece, in reading order', active(p) == 'f2' and 'Your piece 14 of 16' in banner(p), (active(p), banner(p)))
+    p.keyboard.press('Shift+J')
+    check('Shift+J goes back', active(p) == 'e2')
+    p.keyboard.press('k')
+    check('K jumps to your king', active(p) == 'e1')
+    p.keyboard.press('o')
+    check('O jumps to the opponent\'s pieces', active(p) == 'a7' and 'Opponent piece 1 of 16' in banner(p))
+    p.keyboard.press('t')
+    check('T with nothing held explains itself', 'Pick up a piece first' in banner(p))
+    p.click('#sq-g1')
+    p.keyboard.press('t'); a1 = active(p); p.keyboard.press('t'); a2 = active(p); p.keyboard.press('Shift+T'); a3 = active(p)
+    check('T cycles through the legal squares of the held piece', [a1, a2, a3] == ['f3', 'h3', 'f3'], [a1, a2, a3])
+    check('T squares are labelled as moves', 'you can move here' in label(p, 'f3'))
+    p.keyboard.press('Enter')
+    check('Enter on a T square makes the move', 'white knight' in label(p, 'f3'))
+    p.keyboard.press('?')
+    check('? says what you can do here', 'not yours to move' in banner(p) and 'Press J' in banner(p), banner(p))
+    p.click('#sq-e7'); p.keyboard.press('?')
+    check('? while holding a piece explains T, Enter and Escape', 'Press T' in banner(p) and 'Escape' in banner(p), banner(p))
+    p.keyboard.press('Escape')
+    # Danger warnings and the W key
+    p = open_page(browser, settings={'opponent': 'human'})
+    cmd(p, 'e4'); cmd(p, 'd5')
+    check('a piece left in danger is announced with the move', 'Careful: your pawn on e4 can be taken by the pawn on d5 and nothing defends it' in banner(p), banner(p))
+    p.click('#sq-e4'); p.keyboard.press('Escape'); p.keyboard.press('w')
+    check('W lists pieces in danger', 'In danger' in banner(p) and 'e4' in banner(p))
+    cmd(p, 'danger')
+    check('danger command works too', 'In danger' in banner(p))
+    p = open_page(browser, settings={'opponent': 'human', 'warn': False})
+    cmd(p, 'e4'); cmd(p, 'd5')
+    check('warnings can be turned off', 'Careful' not in banner(p))
+    # Hints in a game
+    p = open_page(browser, settings={'opponent': 'human'})
+    for m in ['e4', 'e5', 'Nf3', 'Nc6', 'd4', 'exd4']:
+        cmd(p, m)
+    p.click('#sq-f3'); p.keyboard.press('Escape'); p.keyboard.press('h')
+    check('H in a game suggests the recapture', 'knight f3 to d4' in banner(p) and 'captures the pawn' in banner(p) and 'hint' in label(p, 'f3'), banner(p))
+    cmd(p, 'Nxd4'); cmd(p, 'hint')
+    check('hint on the other side\'s turn in a two-player game still suggests', banner(p).startswith('Try '), banner(p))
+    # Move list and history
+    mv = p.evaluate("document.getElementById('moveList').textContent")
+    check('the Moves card lists the game in words', p.locator('#moveList li').count() == 4 and 'Knight f3 to d4, takes pawn' in mv and p.inner_text('#moveCount') == '4 moves', (p.locator('#moveList li').count(), p.inner_text('#moveCount'), mv[:80]))
+    cmd(p, 'history')
+    check('history reads the game', '4 moves so far' in p.evaluate("document.getElementById('log').firstChild.textContent"))
+    # Game over state
+    p = open_page(browser, settings={'opponent': 'human'})
+    check('no game-over card during play', not p.is_visible('#gameOver'))
+    for m in ['f3', 'e5', 'g4', 'Qh4']:
+        cmd(p, m)
+    check('game over shows a result card', p.is_visible('#gameOver') and 'Checkmate. Black wins.' in p.inner_text('#goTitle') and '2 moves' in p.inner_text('#goText'))
+    p.click('#goReview')
+    check('Review opens the move list with focus on it', active(p) == 'moveList' and p.evaluate("document.getElementById('movesBox').open"))
+    p.click('#goNew')
+    check('New game from the card starts again with focus on the board', not p.is_visible('#gameOver') and active(p) == 'e2')
+    p = open_page(browser, settings={'side': 'b', 'cpu': 'think'})
+    for m in ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7']:
+        pass
+    p.evaluate("""() => { const g = new Chess(); for (const m of ['e4','e5','Qh5','Nc6','Bc4','Nf6','Qxf7#']) g.move(m); localStorage.setItem('tpc-game', g.pgn()); }""")
+    p.reload()
+    check('a lost game as Black is shown plainly', p.get_attribute('#gameOver', 'data-result') == 'lost' and 'computer won' in p.inner_text('#goTitle'))
+    # Play as Black
+    p = open_page(browser, settings={'side': 'b'})
+    check('as Black the board is flipped and the computer opens', p.evaluate("document.querySelector('.sq').dataset.sq") == 'h1' and 'You play Black' in p.evaluate("document.getElementById('log').textContent"))
+    p.wait_for_function("document.getElementById('banner').textContent.startsWith('Computer:')", timeout=8000)
+    cmd(p, 'Nc6')
+    p.wait_for_function("document.getElementById('banner').textContent.includes('from') && document.getElementById('banner').textContent.includes('Black to move')", timeout=8000)
+    check('Black\'s move is played and answered', 'black knight' in label(p, 'c6') and p.evaluate("S => document.querySelectorAll('#moveList li').length") == 2)
+    cmd(p, 'undo')
+    check('undo as Black takes back both moves', 'black knight' in label(p, 'b8') and p.evaluate("S => document.getElementById('turnText').textContent") == 'Black to move')
+    p.click('#sq-h7'); p.keyboard.press('Escape'); p.keyboard.press('j')
+    check('J as Black reads from Black\'s side (h8 is bottom left)', active(p) == 'g7', active(p))
+    p.keyboard.press('k')
+    check('K as Black finds the black king', active(p) == 'e8')
+    open_more(p)
+    check('the side choice is in More options', p.is_visible('#sidePanel') and p.is_checked('#sideB'))
+    p.click('input#sideW', force=True)
+    check('changing side mid-game asks first', p.is_visible('#ask'))
+    p.click('#askOptions button:nth-child(2)'); p.wait_for_timeout(100)
+    check('switching to White starts a new game with White at the bottom', p.is_checked('#sideW') and p.evaluate("document.querySelector('.sq').dataset.sq") == 'a8' and 'You play White' in banner(p))
+    p = open_page(browser, settings={'opponent': 'human'})
+    open_more(p)
+    check('no side choice for two players', not p.is_visible('#sidePanel'))
+    # Square colour and the legend
+    p = open_page(browser, settings={'sqColor': True})
+    check('square colour can be added to the label', label(p, 'e4').endswith('light square') and label(p, 'd4').endswith('dark square'))
+    p = open_page(browser)
+    check('square colour is off by default', 'square' not in label(p, 'e4'))
+    check('a legend explains every mark', p.locator('#legendBox li').count() == 6)
+    check('features raised no errors', not p.errors, p.errors)
+
+
 def test_motion(browser):
     p = open_page(browser, settings={'opponent': 'human'})
     cmd(p, 'e4')
@@ -738,6 +834,8 @@ STATES = {
     'Play': lambda p: None,
     'Play, piece picked up': lambda p: p.click('#sq-g1'),
     'Play, game options open': lambda p: open_more(p),
+    'Play, game over': lambda p: [cmd(p, m) for m in ['f3', 'e5', 'g4', 'Qh4']] if p.evaluate("JSON.parse(localStorage.getItem('tpc-settings')).opponent") == 'human' else (p.evaluate("localStorage.setItem('tpc-settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('tpc-settings')), {opponent: 'human'})))"), p.reload(), [cmd(p, m) for m in ['f3', 'e5', 'g4', 'Qh4']]),
+    'Play, moves and legend open': lambda p: ([cmd(p, m) for m in ['e4', 'e5']], p.click('#movesBox > summary'), p.click('#legendBox > summary')),
     'Play, check': lambda p: [cmd(p, m) for m in ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qe5+']],
     'Confirmation': lambda p: (cmd(p, 'e4'), p.wait_for_timeout(900), open_more(p), p.click('#bNew')),
     'Promotion choice': lambda p: ([cmd(p, m) for m in ['a4', 'b5', 'axb5', 'a6', 'bxa6', 'Bb7', 'axb7', 'Nc6']], p.click('#sq-b7'), p.click('#sq-a8')),
@@ -855,7 +953,7 @@ def main():
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True)
-            for t in [test_lessons, test_motion, test_chess, test_tutorial, test_speech, test_keyboard, test_structure, test_zoom, test_contrast, test_offline] + ([test_axe] if AXE else []):
+            for t in [test_lessons, test_features, test_motion, test_chess, test_tutorial, test_speech, test_keyboard, test_structure, test_zoom, test_contrast, test_offline] + ([test_axe] if AXE else []):
                 if only and only not in t.__name__:
                     continue
                 print(f'\n== {t.__name__[5:]}')

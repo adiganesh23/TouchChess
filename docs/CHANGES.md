@@ -2,6 +2,33 @@
 
 See [REDESIGN.md](REDESIGN.md) for the November 2026 visual redesign.
 
+## Playing by ear: navigation and game features (14 November 2026)
+
+Built around what slows a blind player down most: finding pieces and squares without arrowing across 64 cells.
+
+### New keys on the board
+- **J / Shift+J** jump to your next or previous piece, in reading order from your side of the board ("Your piece 3 of 16").
+- **O / Shift+O** do the same for the opponent's pieces.
+- **K** jumps to your king.
+- **T / Shift+T**, after you pick up a piece, jump through the squares it can go to. Enter drops it there. This turns a move into: pick up, T, Enter.
+- **?** says what you can do right now, for example "You are holding the knight from g1. Press T to jump through the squares it can go to, Enter to drop it, or Escape to put it back."
+- **W** lists your pieces that are in danger. Typed: `danger`.
+- **H** in a game now suggests a move and outlines the piece. In lessons it is still the step hint.
+
+### Game
+- **Play as Black.** In More options, choose "You play: Black". The board flips, the computer opens, and Undo takes back both moves. The choice is remembered.
+- **Danger warnings.** After the other side moves, you hear if a piece can be taken for free: "Careful: your pawn on e4 can be taken by the pawn on d5 and nothing defends it." It can be turned off under Game settings.
+- **Moves card** under the toolbar lists the game in plain words ("Knight f3 to d4, takes pawn"). Typed `history` reads it aloud.
+- **Game over card.** A clear result ("You won!", "Checkmate. The computer won.", "It is a draw.") with New game and Review the moves.
+- **Better suggestions.** The Thinking computer and the hint now see one recapture ahead, so an even exchange no longer looks like a blunder, and they prefer the centre and development when material is equal.
+
+### Clarity
+- **What the marks mean**, a fold-out legend under the board for sighted and low-vision players.
+- **Say light or dark square**, an optional addition to every square's name, for learning diagonals.
+- The move box and the welcome message now point to **?**.
+- The tutorial's pick-up step mentions T.
+- The shortcuts table and typed `help` list everything above.
+
 ## Accessibility, tutorial and lessons update
 
 November 2026. Every feature that worked before still works: the board, typed moves, the computer opponent, lessons, captions, vibration, tones, explore-by-finger, quick setups, offline mode and saved games and progress. Saved games, lesson progress and settings carry over.
