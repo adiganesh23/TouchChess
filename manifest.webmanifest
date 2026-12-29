@@ -1,7 +1,7 @@
 {
-  "name": "Touchpoint Chess",
-  "short_name": "Touchpoint",
-  "description": "Learn and play chess by sound, touch, braille or sight.",
+  "name": "TouchChess",
+  "short_name": "TouchChess",
+  "description": "Learn and play chess by sound, touch, braille or sight. In English and Spanish.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

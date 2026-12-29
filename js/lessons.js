@@ -10,17 +10,17 @@
    `goal` is the instruction and `why` is what the learner is told after getting it right ("Correct." is added
    in front). A choice's `why` is told after "Correct." or "Not quite.".
    tests/test_app.py replays every step, so a position or answer that does not work fails the tests. */
-const TPC_START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const TC_START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-const TPC_LESSONS = [
+const TC_LESSONS = [
   {
     id: 'map', title: 'The board map', tag: 'Start here',
     intro: 'The board has 64 squares. Each one has a name: a letter, then a number. The letter is the file, a to h from left to right. The number is the rank, 1 to 8 from White\'s side to Black\'s side.',
     steps: [
-      { type: 'find', fen: TPC_START, target: 'e4', goal: 'Find e4. Go to file e, then rank 4. It is near the middle of the board.', why: 'File e, rank 4. Every square name works this way.' },
-      { type: 'find', fen: TPC_START, target: 'a8', goal: 'Find a8, the far left corner. A black rook stands there.', why: 'a is the left file and 8 is the far rank.' },
-      { type: 'find', fen: TPC_START, target: 'h1', goal: 'Find h1, the near right corner. A white rook stands there.', why: 'h is the right file and 1 is the near rank.' },
-      { type: 'find', fen: TPC_START, target: 'd5', goal: 'Find d5. It is one of the four centre squares.', why: 'The centre squares are d4, e4, d5 and e5. They matter later.' }
+      { type: 'find', fen: TC_START, target: 'e4', goal: 'Find e4. Go to file e, then rank 4. It is near the middle of the board.', why: 'File e, rank 4. Every square name works this way.' },
+      { type: 'find', fen: TC_START, target: 'a8', goal: 'Find a8, the far left corner. A black rook stands there.', why: 'a is the left file and 8 is the far rank.' },
+      { type: 'find', fen: TC_START, target: 'h1', goal: 'Find h1, the near right corner. A white rook stands there.', why: 'h is the right file and 1 is the near rank.' },
+      { type: 'find', fen: TC_START, target: 'd5', goal: 'Find d5. It is one of the four centre squares.', why: 'The centre squares are d4, e4, d5 and e5. They matter later.' }
     ]
   },
   {
@@ -79,7 +79,7 @@ const TPC_LESSONS = [
     intro: 'Pieces are not equal. Players count them in points: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king has no points because he can never be captured.',
     steps: [
       {
-        type: 'choice', fen: TPC_START, goal: 'Which is worth more?',
+        type: 'choice', fen: TC_START, goal: 'Which is worth more?',
         choices: [
           { t: 'A rook, 5 points', ok: true, why: 'A rook is 5 points and a knight is 3.' },
           { t: 'A knight, 3 points', why: 'A knight is 3 points, but a rook is 5.' }
@@ -131,6 +131,30 @@ const TPC_LESSONS = [
     ]
   },
   {
+    id: 'patterns', title: 'Checkmate patterns', tag: 'Goal of the game',
+    intro: 'A few checkmate shapes come up again and again. Learn to spot them and you will find mates in your own games.',
+    steps: [
+      { type: 'mate', fen: '7k/R7/8/8/8/8/8/1R4K1 w - - 0 1', from: 'b1', to: 'b8', goal: 'Two rooks. Your rook on a7 guards the whole of rank 7. Check the black king on h8 with your other rook, on b1, and he has nowhere to go.', why: 'One rook guards a rank and the other checks along the next one. This is called the ladder mate.' },
+      { type: 'mate', fen: '7k/8/6K1/8/8/8/8/1Q6 w - - 0 1', from: 'b1', to: 'b8', goal: 'King and queen. Your king on g6 guards g7 and h7. Check the black king on h8 along the back rank with your queen on b1.', why: 'The king covers the escape squares and the queen gives check. Many games end this way.' },
+      { type: 'mate', fen: '3r2k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', from: 'd1', to: 'd8', goal: 'The black rook on d8 guards the back rank, but nothing guards the rook. Take it with your queen on d1, and see what happens to the king on g8.', why: 'The queen takes the rook and checks along the back rank, and the king\'s own pawns block him in. Back rank mate again.' }
+    ]
+  },
+  {
+    id: 'safety', title: 'Keeping pieces safe', tag: 'Defence',
+    intro: 'Before every move, ask: is one of my pieces attacked? There are two simple fixes. Move the piece away, or guard it with another piece.',
+    steps: [
+      { fen: '4k3/8/8/3p4/4N3/8/8/4K3 w - - 0 1', from: 'e4', to: 'c3', goal: 'The black pawn on d5 attacks your knight on e4. Move the knight back to c3, where nothing can reach it.', why: 'Moving away is the simplest fix. In a game, press W to hear which of your pieces are in danger.' },
+      { fen: '4k3/8/8/8/1r2B3/8/3P4/4K3 w - - 0 1', from: 'd2', to: 'd3', goal: 'The black rook on b4 attacks your bishop on e4. Guard the bishop by pushing your pawn from d2 to d3.', why: 'Now if the rook takes the bishop, your pawn takes the rook. Black would give 5 points to win 3, so the bishop is safe.' },
+      {
+        type: 'choice', fen: '7k/8/8/3p4/2Q5/8/8/4K3 w - - 0 1', goal: 'The black pawn on d5 attacks your queen on c4. If another of your pieces guarded the queen, could you leave her there?',
+        choices: [
+          { t: 'No, move the queen away', ok: true, why: 'A pawn is worth 1 and the queen 9. Even if you take back, you lose 8 points. A guard only helps when the attacker is worth as much as your piece, or more.' },
+          { t: 'Yes, a guard is enough', why: 'A guard only helps when the attacker is worth as much as your piece, or more. Here the pawn is worth 1 and the queen 9.' }
+        ]
+      }
+    ]
+  },
+  {
     id: 'draws', title: 'Stalemate and draws', tag: 'When nobody wins',
     intro: 'If a player is not in check but has no legal move, that is stalemate, and the game is a draw. A nearly won game can slip away this way. Games are also drawn when too few pieces remain to checkmate.',
     steps: [
@@ -160,10 +184,25 @@ const TPC_LESSONS = [
     ]
   },
   {
+    id: 'promote', title: 'Pawns into queens', tag: 'Rules to know',
+    intro: 'A pawn that reaches the far side of the board becomes a new piece, nearly always a queen. Near the end of a game, a pawn with a clear road can win it.',
+    steps: [
+      { fen: '6k1/8/8/8/8/8/4P3/4K3 w - - 0 1', from: 'e2', to: 'e4', goal: 'Your pawn on e2 has a clear road ahead. Start it running: push it two squares to e4.', why: 'On its first move a pawn may go two squares. In a race, every square counts.' },
+      { fen: '8/4P1k1/8/8/8/8/8/4K3 w - - 0 1', from: 'e7', to: 'e8', goal: 'Your pawn has reached e7. Push it to e8 to make a new queen.', why: 'The pawn became a queen on e8. Now you have a queen against a lone king, which wins.' },
+      {
+        type: 'choice', fen: '4Q3/6k1/8/8/8/8/8/4K3 b - - 0 1', goal: 'Why do players nearly always choose a queen when a pawn promotes?',
+        choices: [
+          { t: 'She is the strongest piece', ok: true, why: 'A queen is worth 9, more than any other piece. Very rarely a knight is better, when it gives check straight away.' },
+          { t: 'The rules say it must be a queen', why: 'You may choose a queen, rook, bishop or knight. Players pick the queen because she is the strongest.' }
+        ]
+      }
+    ]
+  },
+  {
     id: 'opening', title: 'Your first four moves', tag: 'Playing well',
     intro: 'A good start follows three ideas: take the centre with a pawn, bring out your knights and bishops, then castle to keep your king safe.',
     steps: [
-      { fen: TPC_START, from: 'e2', to: 'e4', goal: 'Take the centre. Push your pawn from e2 to e4.', why: 'The pawn claims the centre and opens lines for your queen and bishop.' },
+      { fen: TC_START, from: 'e2', to: 'e4', goal: 'Take the centre. Push your pawn from e2 to e4.', why: 'The pawn claims the centre and opens lines for your queen and bishop.' },
       { fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2', from: 'g1', to: 'f3', goal: 'Black replied with a pawn to e5. Bring out a knight: g1 to f3.', why: 'The knight heads for the centre and attacks the pawn on e5.' },
       { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', from: 'f1', to: 'c4', goal: 'Black brought out a knight to c6. Bring out your bishop: f1 to c4.', why: 'The bishop aims at f7, a weak square beside the black king.' },
       { fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', from: 'e1', to: 'g1', goal: 'Black brought out a bishop to c5. The squares next to your king are clear. Castle: move the king from e1 to g1.', why: 'Your king is safe and your rook is ready. You know enough to play a full game now.' }
@@ -179,19 +218,19 @@ const TPC_LESSONS = [
      find      As in lessons. In the tour, arriving on the square counts, so arrow keys are enough.
      move      As in lessons. `typed: true` means the move must be typed in the command box.
    `pre` lists moves played after loading `fen`, so the last move is known. */
-const TPC_TOUR = {
-  id: 'tour', title: 'How to use Touchpoint', tag: 'How to use', tour: true,
+const TC_TOUR = {
+  id: 'tour', title: 'How to use TouchChess', tag: 'How to use', tour: true,
   intro: 'This short tour shows you how the app works. You try each thing yourself and the tour tells you when it worked. It takes about three minutes. Skip it any time, and open it again with the Help button at the top.',
   steps: [
-    { type: 'info', fen: TPC_START, goal: 'If you use a screen reader such as VoiceOver, TalkBack, NVDA or JAWS, keep it on. The app is built to work with it. Choose Next step to begin.' },
-    { type: 'find', start: 'e2', fen: TPC_START, target: 'e4', goal: 'Moving around. Go to the board and move to the square e4. Keyboard: press Tab until you reach the board, then use the arrow keys. Each square says its name and what is on it, like "e2, white pawn". Touch: tap e4. Screen reader on a phone: swipe until you hear e4, then double-tap.', why: 'You found e4. Letters are files, a to h from left to right. Numbers are ranks, 1 to 8 going away from you.' },
-    { fen: TPC_START, from: 'e2', to: 'e4', goal: 'Pick up and drop. Go to the white pawn on e2 and press Enter or Space to pick it up. Touch: tap it. You will hear where it can go. Then go to e4 and press Enter again to drop it there. Tip: after picking up, T jumps straight to each square the piece can go to. To put a piece back, press Escape.', why: 'That is how every move is made: pick up, then drop.' },
+    { type: 'info', fen: TC_START, goal: 'If you use a screen reader such as VoiceOver, TalkBack, NVDA or JAWS, keep it on. The app is built to work with it. Choose Next step to begin.' },
+    { type: 'find', start: 'e2', fen: TC_START, target: 'e4', goal: 'Moving around. Go to the board and move to the square e4. Keyboard: press Tab until you reach the board, then use the arrow keys. Each square says its name and what is on it, like "e2, white pawn". Touch: tap e4. Screen reader on a phone: swipe until you hear e4, then double-tap.', why: 'You found e4. Letters are files, a to h from left to right. Numbers are ranks, 1 to 8 going away from you.' },
+    { fen: TC_START, from: 'e2', to: 'e4', goal: 'Pick up and drop. Go to the white pawn on e2 and press Enter or Space to pick it up. Touch: tap it. You will hear where it can go. Then go to e4 and press Enter again to drop it there. Tip: after picking up, T jumps straight to each square the piece can go to. To put a piece back, press Escape.', why: 'That is how every move is made: pick up, then drop.' },
     { fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2', from: 'g1', to: 'f3', typed: true, goal: 'Type a move. Black answered with a pawn to e5. Go to the box called "Type a move or command", type Nf3 and press Enter. That means knight to f3. Typing g1 f3 works too.', why: 'Typing works with braille displays and voice dictation as well.' },
-    { type: 'do', start: 'f1', expect: 'board', fen: TPC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear the board. Go back to the board and press B. You will hear where every piece is. You can also type board, or use the Describe board button.', why: 'Press B whenever you lose track of the position.', hint: 'Tab to the board first, then press the letter B.' },
-    { type: 'do', start: 'f1', expect: 'last', fen: TPC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear the last move. On the board, press L. You will hear the move that was just played. You can also type last.', why: 'The last move was Black\'s knight to c6. L always tells you what just happened.', hint: 'Tab to the board, then press the letter L.' },
-    { type: 'do', start: 'f1', expect: 'moves', fen: TPC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear legal moves. On the board, go to one of your pieces, like the bishop on f1, and press M. You will hear every square it can go to. You can also type moves f1.', why: 'M works on any piece, even your opponent\'s, so you can check what they threaten.', hint: 'Move to a square with a piece on it, then press the letter M.' },
-    { type: 'do', start: 'f1', expect: 'repeat', fen: TPC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear it again. Press P on the board, or use the Repeat button at the top of the screen, to hear the last message again. If the app\'s own voice is talking, X stops it.', why: 'P repeats, X stops. Both work any time.', hint: 'Tab to the board and press the letter P, or find the Repeat button near the top.' },
-    { type: 'info', settings: true, fen: TPC_START, goal: 'Make it yours. Try a setting below. App speech reads everything aloud with your device\'s voice. Leave it off if you use a screen reader, which already reads for you. Voice, speed, volume and more are on the Access tab.' },
-    { type: 'info', fen: TPC_START, goal: 'You are ready. Your own game is waiting on the Play tab, and the Learn tab has step-by-step lessons. In a lesson, press H for a hint. Open this tour again any time with the Help button at the top.' }
+    { type: 'do', start: 'f1', expect: 'board', fen: TC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear the board. Go back to the board and press B. You will hear where every piece is. You can also type board, or use the Describe board button.', why: 'Press B whenever you lose track of the position.', hint: 'Tab to the board first, then press the letter B.' },
+    { type: 'do', start: 'f1', expect: 'last', fen: TC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear the last move. On the board, press L. You will hear the move that was just played. You can also type last.', why: 'The last move was Black\'s knight to c6. L always tells you what just happened.', hint: 'Tab to the board, then press the letter L.' },
+    { type: 'do', start: 'f1', expect: 'moves', fen: TC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear legal moves. On the board, go to one of your pieces, like the bishop on f1, and press M. You will hear every square it can go to. You can also type moves f1.', why: 'M works on any piece, even your opponent\'s, so you can check what they threaten.', hint: 'Move to a square with a piece on it, then press the letter M.' },
+    { type: 'do', start: 'f1', expect: 'repeat', fen: TC_START, pre: ['e4', 'e5', 'Nf3', 'Nc6'], goal: 'Hear it again. Press P on the board, or use the Repeat button at the top of the screen, to hear the last message again. If the app\'s own voice is talking, X stops it.', why: 'P repeats, X stops. Both work any time.', hint: 'Tab to the board and press the letter P, or find the Repeat button near the top.' },
+    { type: 'info', settings: true, fen: TC_START, goal: 'Make it yours. Try a setting below. App speech reads everything aloud with your device\'s voice. Leave it off if you use a screen reader, which already reads for you. Voice, speed, volume and more are on the Access tab.' },
+    { type: 'info', fen: TC_START, goal: 'You are ready. Your own game is waiting on the Play tab, and the Learn tab has step-by-step lessons. In a lesson, press H for a hint. Open this tour again any time with the Help button at the top.' }
   ]
 };

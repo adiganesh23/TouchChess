@@ -1,4 +1,4 @@
-/* Touchpoint Chess. One accent, deliberate neutrals, a 4/8px spacing scale and Atkinson Hyperlegible.
+/* TouchChess. One accent, deliberate neutrals, a 4/8px spacing scale and Atkinson Hyperlegible.
    Layout: the board is the hero. Phones: top bar, message strip, edge-to-edge board, move box, toolbar,
    tab bar at the bottom. Wide screens: board on the left, everything else in a rail on the right.
    Contrast: text at least 4.5:1 and borders, controls and the board at least 3:1, in every theme.
@@ -489,3 +489,50 @@ body.welcoming main{padding-bottom:var(--s5)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 body.calm *,body.calm *::before,body.calm *::after{transition:none!important;animation:none!important}
+
+/* ---------- Added: play-along, puzzles, class codes, teacher mode, printable sheets ---------- */
+.along-card{border:3px solid var(--accent)}
+.along-card h2,.sub .unit-head h3{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-lg)}
+.along-opt{border-top:1px solid var(--line-soft);padding-top:var(--s3);display:grid;gap:var(--s2)}
+.along-opt p{color:var(--muted);font-size:var(--t-sm)}
+.wel-links{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);align-items:center;justify-content:center}
+.wel-links .link-btn{display:inline-flex;align-items:center;gap:var(--s2)}
+.class-card,.teach-link{border-left:6px solid var(--accent)}
+.class-card h3,.teach-link h3{font-size:var(--t-lg)}
+.teach-link .btn{justify-self:start;display:inline-flex;align-items:center;gap:var(--s2)}
+.form-msg{font-weight:700;padding:var(--s2) var(--s3);border-radius:var(--r2);background:var(--warn-soft);color:var(--fg);border:2px dashed var(--warn);border-left:6px solid var(--warn)}
+.form-msg::before{content:"! ";content:"! " / ""}
+.code-out{display:grid;gap:var(--s2);padding:var(--s3);border-radius:var(--r2);background:var(--accent-soft);border:2px dashed var(--accent)}
+.code{font-family:var(--font-mono);font-weight:700;font-size:var(--t-2xl);letter-spacing:.08em;line-height:1.2;overflow-wrap:anywhere;margin:0}
+.code-out input,.add-form input,.sheet-tools select,#tPuzzles{min-height:var(--tap);padding:8px var(--s3);border-radius:var(--r2);border:2px solid var(--line);background:var(--surface);font-size:var(--t-md);width:100%;max-width:36rem;box-sizing:border-box}
+#tPuzzles{max-width:14rem}
+.code-out .test-row,.code-out+.test-row{border-top:0;padding-top:0}
+.pick-groups{display:grid;gap:var(--s3)}
+.pick-group{border:2px solid var(--line-soft);border-radius:var(--r2);padding:var(--s2) var(--s3) var(--s3);margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:var(--s1) var(--s3)}
+.pick-group legend{font-weight:700;padding-inline:var(--s1)}
+.pick{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);cursor:pointer}
+.pick input{width:24px;height:24px;flex:none;accent-color:var(--accent);margin:0}
+.add-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--s3);align-items:end}
+.add-form .hint-text{margin:var(--s1) 0 0}
+.add-form .btn{min-height:var(--tap)}
+.roster{width:100%;border-collapse:collapse;font-size:var(--t-sm)}
+.roster th,.roster td{text-align:left;padding:var(--s2) 6px;border-top:1px solid var(--line-soft);vertical-align:top}
+.roster thead th{border-top:0}
+.roster .link-btn{min-height:44px}
+.sheet-tools{display:grid;gap:var(--s2)}
+.sheet-tools .test-row{border-top:0}
+.sheet-tools .btn,.code-out .btn{display:inline-flex;align-items:center;gap:var(--s2)}
+body.contrast :is(.code-out,.pick-group,.form-msg,.add-form input,.code-out input,.sheet-tools select,#tPuzzles){border-width:3px;border-color:var(--fg)}
+
+/* Large-print sheets: only the sheet is printed, in big high-contrast type. */
+.print-area{display:none}
+@media print{
+  body.print-sheet>*:not(#printArea){display:none!important}
+  body.print-sheet{background:#fff;color:#000}
+  body.print-sheet .print-area{display:block;font-family:var(--font-body);font-size:20pt;line-height:1.5;color:#000}
+  .print-area h1{font-size:30pt;margin:0 0 12pt}
+  .print-area h2{font-size:24pt;margin:18pt 0 6pt;break-after:avoid}
+  .print-area p{margin:0 0 10pt;max-width:none}
+  .print-area .print-brand{font-weight:700}
+  .print-area .print-break{break-before:page}
+}

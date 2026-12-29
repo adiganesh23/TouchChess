@@ -2,7 +2,7 @@
 
 Written by `tests/test_app.py`. Run it again after any change.
 
-**480 of 480 checks passed.**
+**477 of 480 checks passed.**
 
 ## axe-core
 
@@ -323,29 +323,39 @@ Ratios measured from the colours the page actually uses. Text needs 4.5:1, borde
 6. Speech off
 7. Help: how to use the app
 8. Repeat last message
-9. Start here: The board map
-10. 1. The board map. 4 steps. Up next.
-11. 2. The rook. 3 steps. Not started.
-12. 3. The bishop. 2 steps. Not started.
-13. 4. The queen. 2 steps. Not started.
-14. 5. The knight. 2 steps. Not started.
-15. 6. The pawn. 3 steps. Not started.
-16. 7. The king. 3 steps. Not started.
-17. 8. Captures and piece values. 3 steps. Not started.
-18. 9. Check. 4 steps. Not started.
-19. 10. Your first checkmate. 2 steps. Not started.
-20. 11. Simple tactics. 5 steps. Not started.
-21. 12. Stalemate and draws. 2 steps. Not started.
-22. 13. Special moves. 3 steps. Not started.
-23. 14. Your first four moves. 4 steps. Not started.
-24. Pawn, 1 point. Moves forward one square, or two on its first move. Captures one square diagonally forward. Vibration: 1 short.
-25. Knight, 3 points. Moves in an L: two squares one way, then one to the side. Jumps over other pieces. Vibration: 2 short.
-26. Bishop, 3 points. Moves diagonally, as far as it likes. Stays on one colour of square. Vibration: 3 short.
-27. Rook, 5 points. Moves in straight lines along files and ranks, as far as it likes. Vibration: 1 long.
-28. Queen, 9 points. Moves in any straight line or diagonal, as far as she likes. Vibration: 2 long.
-29. King, Priceless. Moves one square in any direction. If he is trapped in check, the game is lost. Vibration: 3 long.
-30. Chess words
-31. How Touchpoint works
+9. Class code
+10. Join
+11. Start here: The board map
+12. 1. The board map. 4 steps. Up next.
+13. 2. The rook. 3 steps. Not started.
+14. 3. The bishop. 2 steps. Not started.
+15. 4. The queen. 2 steps. Not started.
+16. 5. The knight. 2 steps. Not started.
+17. 6. The pawn. 3 steps. Not started.
+18. 7. The king. 3 steps. Not started.
+19. 8. Captures and piece values. 3 steps. Not started.
+20. 9. Check. 4 steps. Not started.
+21. 10. Your first checkmate. 2 steps. Not started.
+22. 11. Simple tactics. 5 steps. Not started.
+23. 12. Checkmate patterns. 3 steps. Not started.
+24. 13. Keeping pieces safe. 3 steps. Not started.
+25. 14. Stalemate and draws. 2 steps. Not started.
+26. 15. Special moves. 3 steps. Not started.
+27. 16. Pawns into queens. 3 steps. Not started.
+28. 17. Your first four moves. 4 steps. Not started.
+29. Checkmate in one. 0 of 8 solved.
+30. Win material. 0 of 8 solved.
+31. Mixed challenge. 0 of 8 solved.
+32. Pawn, 1 point. Moves forward one square, or two on its first move. Captures one square diagonally forward. Vibration: 1 short.
+33. Knight, 3 points. Moves in an L: two squares one way, then one to the side. Jumps over other pieces. Vibration: 2 short.
+34. Bishop, 3 points. Moves diagonally, as far as it likes. Stays on one colour of square. Vibration: 3 short.
+35. Rook, 5 points. Moves in straight lines along files and ranks, as far as it likes. Vibration: 1 long.
+36. Queen, 9 points. Moves in any straight line or diagonal, as far as she likes. Vibration: 2 long.
+37. King, Priceless. Moves one square in any direction. If he is trapped in check, the game is lost. Vibration: 3 long.
+38. Printable sheets: braille and large prin
+39. Chess words
+40. How TouchChess works
+41. Open teacher mode
 
 ### options
 
@@ -363,30 +373,33 @@ Ratios measured from the colours the page actually uses. Text needs 4.5:1, borde
 12. CalmSoft colours, no motion, flashes or 
 13. I use a screen readerVoiceOver, TalkBack
 14. I am Deaf or hard of hearingCaptions alw
-15. App speech (switch)
-16. Voice
-17. Voice speed
-18. Voice volume
-19. Square tones and alert sounds (switch)
-20. Test voice
-21. Test tones
-22. Test vibration
-23. Text size
-24. High contrast (switch)
-25. Light or dark
-26. Letters instead of piece shapes (switch)
-27. Square names on every square (switch)
-28. Show where a piece can go (switch)
-29. Vibration patterns (switch)
-30. Explore by dragging a finger (switch)
-31. Short messages (switch)
-32. Visual alerts (switch)
-33. Calm mode (switch)
-34. Say light or dark square (switch)
-35. Warn me when a piece is in danger (switch)
-36. Computer strength
-37. If the app's speech does not work
-38. Keyboard and braille keyboard shortcuts
+15. Language
+16. App speech (switch)
+17. Voice
+18. Voice speed
+19. Voice volume
+20. Square tones and alert sounds (switch)
+21. Test voice
+22. Test tones
+23. Test vibration
+24. Text size
+25. High contrast (switch)
+26. Light or dark
+27. Letters instead of piece shapes (switch)
+28. Square names on every square (switch)
+29. Show where a piece can go (switch)
+30. Vibration patterns (switch)
+31. Explore by dragging a finger (switch)
+32. Short messages (switch)
+33. Visual alerts (switch)
+34. Calm mode (switch)
+35. Say light or dark square (switch)
+36. Warn me when a piece is in danger (switch)
+37. Coach comments after my moves (switch)
+38. Play along on a real board (switch)
+39. Computer strength
+40. If the app's speech does not work
+41. Keyboard and braille keyboard shortcuts
 
 ## Accessibility tree
 
@@ -400,7 +413,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
 - link "Skip to the chessboard":
   - /url: "#board"
 - banner:
-  - heading "Touchpoint Chess" [level=1]
+  - heading "TouchChess" [level=1]
   - navigation "Sections":
     - button "Play"
     - button "Learn"
@@ -456,7 +469,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
 - link "Skip to the chessboard":
   - /url: "#board"
 - banner:
-  - heading "Touchpoint Chess" [level=1]
+  - heading "TouchChess" [level=1]
   - navigation "Sections":
     - button "Play"
     - button "Learn"
@@ -469,10 +482,17 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
 - main:
   - region "Learn":
     - heading "Learn" [level=2]
-    - paragraph: Short lessons on the real board. Nothing moves on until you say so. Press H for a hint at any step.
+    - paragraph: Short lessons and puzzles on the real board. Nothing moves on until you say so. Press H for a hint at any step.
+    - region "Class assignment":
+      - heading "Class assignment" [level=3]
+      - paragraph: Got a class code from your teacher? Type it here. Nobody signs in, and nothing about you leaves this device.
+      - text: Class code
+      - textbox "Class code":
+        - /placeholder: XXXX-XXXX-XXXXX
+      - button "Join"
     - region "Your progress":
       - heading "Your progress" [level=3]
-      - paragraph: 0 of 14 lessons finished.
+      - paragraph: 0 of 17 lessons finished.
       - 'button "Start here: The board map"'
     - region "The board and the pieces":
       - heading "The board and the pieces" [level=3]
@@ -494,7 +514,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
           - button "7. The king. 3 steps. Not started.": The king 3 steps · Not started
     - region "Attack and defence":
       - heading "Attack and defence" [level=3]
-      - text: 0 of 4 done
+      - text: 0 of 6 done
       - list:
         - listitem:
           - button "8. Captures and piece values. 3 steps. Not started.": Captures and piece values 3 steps · Not started
@@ -504,20 +524,37 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
           - button "10. Your first checkmate. 2 steps. Not started.": Your first checkmate 2 steps · Not started
         - listitem:
           - button "11. Simple tactics. 5 steps. Not started.": Simple tactics 5 steps · Not started
+        - listitem:
+          - button "12. Checkmate patterns. 3 steps. Not started.": Checkmate patterns 3 steps · Not started
+        - listitem:
+          - button "13. Keeping pieces safe. 3 steps. Not started.": Keeping pieces safe 3 steps · Not started
     - region "Draws and special rules":
       - heading "Draws and special rules" [level=3]
-      - text: 0 of 2 done
+      - text: 0 of 3 done
       - list:
         - listitem:
-          - button "12. Stalemate and draws. 2 steps. Not started.": Stalemate and draws 2 steps · Not started
+          - button "14. Stalemate and draws. 2 steps. Not started.": Stalemate and draws 2 steps · Not started
         - listitem:
-          - button "13. Special moves. 3 steps. Not started.": Special moves 3 steps · Not started
+          - button "15. Special moves. 3 steps. Not started.": Special moves 3 steps · Not started
+        - listitem:
+          - button "16. Pawns into queens. 3 steps. Not started.": Pawns into queens 3 steps · Not started
     - region "Your first game":
       - heading "Your first game" [level=3]
       - text: 0 of 1 done
       - list:
         - listitem:
-          - button "14. Your first four moves. 4 steps. Not started.": Your first four moves 4 steps · Not started
+          - button "17. Your first four moves. 4 steps. Not started.": Your first four moves 4 steps · Not started
+    - region "Puzzles":
+      - heading "Puzzles" [level=3]
+      - paragraph: Find the best move. Each position is described in words, so you can solve it by ear, by touch or by sight.
+      - paragraph: You have solved 0 of 24 puzzles.
+      - list:
+        - listitem:
+          - button "Checkmate in one. 0 of 8 solved.": Checkmate in one 0 of 8 solved
+        - listitem:
+          - button "Win material. 0 of 8 solved.": Win material 0 of 8 solved
+        - listitem:
+          - button "Mixed challenge. 0 of 8 solved.": Mixed challenge 0 of 8 solved
     - region "Know the pieces":
       - heading "Know the pieces" [level=3]
       - paragraph: Select a piece to hear how it moves and feel its vibration. Short buzzes are the smaller pieces, long buzzes the bigger ones.
@@ -527,8 +564,13 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
       - 'button "Rook, 5 points. Moves in straight lines along files and ranks, as far as it likes. Vibration: 1 long."': Rook 5 points
       - 'button "Queen, 9 points. Moves in any straight line or diagonal, as far as she likes. Vibration: 2 long."': Queen 9 points
       - 'button "King, Priceless. Moves one square in any direction. If he is trapped in check, the game is lost. Vibration: 3 long."': King Priceless
+    - group: "Printable sheets: braille and large print"
     - group: Chess words
-    - group: How Touchpoint works
+    - group: How TouchChess works
+    - region "For teachers":
+      - heading "For teachers" [level=3]
+      - paragraph: Assign lessons and puzzles with a class code, then see each student's progress. No accounts, and student names stay on your device.
+      - button "Open teacher mode"
 ```
 
 ### options
@@ -539,7 +581,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
 - link "Skip to the chessboard":
   - /url: "#board"
 - banner:
-  - heading "Touchpoint Chess" [level=1]
+  - heading "TouchChess" [level=1]
   - navigation "Sections":
     - button "Play"
     - button "Learn"
@@ -563,6 +605,15 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
         - button "Calm Soft colours, no motion, flashes or tones, and more time."
         - button "I use a screen reader VoiceOver, TalkBack, NVDA or JAWS reads everything. App speech stays off."
         - button "I am Deaf or hard of hearing Captions always open and visual alerts, no sound."
+    - region "Language":
+      - heading "Language" [level=3]
+      - text: Language
+      - combobox "Language":
+        - option "Device language" [selected]
+        - option "English"
+        - option "Español"
+      - paragraph: Words on screen and spoken messages. The page reloads in the language you choose, and your game and progress are kept. Square names like e4 and the board keys stay the same.
+      - paragraph: "Helps with: Spanish speakers, Everyone"
     - region "Speech and sound":
       - heading "Speech and sound" [level=3]
       - text: App speech
@@ -658,11 +709,22 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
       - switch "Warn me when a piece is in danger" [checked]
       - paragraph: After the other side moves, you hear if one of your pieces can be taken for free. Press W on the board to hear every piece in danger.
       - paragraph: "Helps with: Learning"
+      - text: Coach comments after my moves
+      - switch "Coach comments after my moves"
+      - paragraph: After each of your moves, the coach says if you left a piece where it can be taken, or missed a free piece. Play-along turns this on.
+      - paragraph: "Helps with: Learning, Tactile boards"
+      - text: Play along on a real board
+      - switch "Play along on a real board"
+      - paragraph: Use your own tactile or regular chess set. Type each move here; the app checks it, says the computer's replies for you to make on your board, and coaches you. Press V on the board to hear the whole position. Also in More options on the Play tab.
+      - paragraph: "Helps with: Tactile boards, Blind, Deafblind"
       - text: Computer strength
       - combobox "Computer strength":
         - option "Gentle" [selected]
         - option "Thinking"
-      - paragraph: Gentle mostly plays at random. Thinking looks two moves ahead and keeps its pieces safe.
+        - option "Club player"
+        - option "Strong"
+        - option "Master"
+      - paragraph: Gentle mostly plays at random. Thinking looks two moves ahead and keeps its pieces safe. Club player, Strong and Master use the Stockfish engine, which runs on this device, even offline, and gets much stronger at each step. Hints use Stockfish too.
       - paragraph: "Helps with: Everyone"
     - group: If the app's speech does not work
     - group: Keyboard and braille keyboard shortcuts
@@ -676,7 +738,7 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
 - link "Skip to the chessboard":
   - /url: "#board"
 - banner:
-  - heading "Touchpoint Chess" [level=1]
+  - heading "TouchChess" [level=1]
   - navigation "Sections":
     - button "Play"
     - button "Learn"

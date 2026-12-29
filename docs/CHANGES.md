@@ -2,6 +2,19 @@
 
 See [REDESIGN.md](REDESIGN.md) for the November 2026 visual redesign.
 
+## TouchChess 2.0: teachers, real boards, Stockfish, puzzles and Spanish (29 December 2026)
+
+- **New name.** Touchpoint Chess is now TouchChess everywhere: the page, the installed app, the tour and the docs. Saved settings, games and lesson progress carry over.
+- **Teacher mode** (Learn → For teachers, or add `#teach` to the address). Pick lessons, puzzle sets and a number of puzzles, and get a class code and a link. Students join from their Learn tab, see their assignment, and make a progress code to send back. The teacher adds each code to a roster that shows what is done and what is missing, and can download it as a spreadsheet. No accounts, no server, and no names in any code.
+- **Play on a real board.** More options → Play on a real board (or type `real board`). Type each move from your tactile set. The app checks it, says the computer's reply for you to make, and coaches you. V or `check board` reads the position rank by rank.
+- **Referee explanations.** Illegal moves now say why: the knight's L shape, a blocked path, a pinned piece and what pins it, a king stepping into check, castling rules.
+- **Coach tips** (Access → Game, on with play-along) say when your move leaves a piece where it can be taken, or when you missed a free piece.
+- **Stockfish 17.1** runs on the device, offline. Three new computer levels (Club player, Strong, Master) join Gentle and Thinking. H hints use it, and E or `who is ahead` scores the position.
+- **Puzzles.** 24 puzzles in three sets: Checkmate in one, Win material and Mixed challenge. Each position is described in words. Every answer was checked by Stockfish.
+- **Three new lessons:** Checkmate patterns, Keeping pieces safe, and Pawns into queens, for 17 in all. The glossary adds pin and discovered attack.
+- **Printable sheets.** Every lesson and puzzle set as braille-ready text or large print, from the Learn tab.
+- **Spanish.** All of the app's text now lives in `js/i18n.js`, separate from the code, and is translated in `js/i18n-es.js` and `js/lessons-es.js`. The language follows the device, or choose it in Access → Language, on the welcome screen, or with `?lang=es`.
+
 ## JAWS, braille displays and DeafBlind players (15 November 2026)
 
 - **The message bar can be read, not just heard.** It used to be hidden from screen readers so that nothing was read twice. That left braille users with only the live announcement, which a display shows for a moment. The bar is now readable in the Messages region, and typing `read` moves focus to it so a display keeps the last message until you move on. Announcements are still never repeated.

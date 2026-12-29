@@ -1,6 +1,6 @@
 {
-  "name": "touchpoint-chess",
-  "version": "1.0.0",
+  "name": "touchchess",
+  "version": "2.0.0",
   "description": "Accessible chess for blind, deaf, deafblind and sensory-sensitive learners.",
   "private": true,
   "scripts": {

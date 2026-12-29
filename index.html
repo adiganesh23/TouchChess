@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Play - Touchpoint Chess</title>
-<meta name="description" content="Learn and play chess by sound, touch, braille or sight. Built for blind, deaf, deafblind and sensory-sensitive learners.">
+<title>Play - TouchChess</title>
+<meta name="description" content="Learn and play chess by sound, touch, braille or sight. Built for blind, deaf, deafblind and sensory-sensitive learners. In English and Spanish.">
 <meta name="theme-color" content="#1E2B3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -14,9 +14,10 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<!-- Fixed text is English here. Elements marked data-i18n take their translation from js/i18n-es.js. -->
 <div class="skips">
-  <a class="skip" href="#main" id="skipMain">Skip to main content</a>
-  <a class="skip" href="#board" id="skipBoard">Skip to the chessboard</a>
+  <a class="skip" href="#main" id="skipMain" data-i18n="h.skipMain">Skip to main content</a>
+  <a class="skip" href="#board" id="skipBoard" data-i18n="h.skipBoard">Skip to the chessboard</a>
 </div>
 <!-- One polite live region carries every message. The message bar below shows the same text on screen. -->
 <div id="sr-polite" class="sr" aria-live="polite" aria-atomic="true"></div>
@@ -25,30 +26,30 @@
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <h1>Touchpoint Chess</h1>
+      <h1>TouchChess</h1>
     </div>
     <!-- On phones this bar sits at the bottom of the screen; on wide screens it sits here, in the top bar. -->
-    <nav class="tabs" aria-label="Sections">
+    <nav class="tabs" aria-label="Sections" data-i18n-attr="aria-label=h.sections">
       <div class="in">
-        <button type="button" data-view="play" aria-current="page"><span class="g" data-piece="n" aria-hidden="true"></span>Play</button>
-        <button type="button" data-view="learn"><span class="g" data-piece="b" aria-hidden="true"></span>Learn</button>
-        <button type="button" data-view="options"><span class="g" data-piece="q" aria-hidden="true"></span>Access</button>
+        <button type="button" data-view="play" aria-current="page"><span class="g" data-piece="n" aria-hidden="true"></span><span data-i18n="h.tabPlay">Play</span></button>
+        <button type="button" data-view="learn"><span class="g" data-piece="b" aria-hidden="true"></span><span data-i18n="h.tabLearn">Learn</span></button>
+        <button type="button" data-view="options"><span class="g" data-piece="q" aria-hidden="true"></span><span data-i18n="h.tabAccess">Access</span></button>
       </div>
     </nav>
     <div class="tools">
-      <button class="tool" type="button" id="bSpeech" aria-pressed="false"><span class="ic" data-icon="speakerOff" aria-hidden="true"></span><span>Speech <span class="state" id="bSpeechState" aria-hidden="true">off</span></span></button>
-      <button class="tool" type="button" id="bTour" aria-label="Help: how to use the app"><span class="ic" data-icon="help" aria-hidden="true"></span><span>Help</span></button>
+      <button class="tool" type="button" id="bSpeech" aria-pressed="false"><span class="ic" data-icon="speakerOff" aria-hidden="true"></span><span><span data-i18n="h.speech">Speech</span> <span class="state" id="bSpeechState" aria-hidden="true">off</span></span></button>
+      <button class="tool" type="button" id="bTour" aria-label="Help: how to use the app" data-i18n-attr="aria-label=h.helpLabel"><span class="ic" data-icon="help" aria-hidden="true"></span><span data-i18n="h.help">Help</span></button>
     </div>
   </div>
 </header>
 
 <!-- Visible on every view, so feedback is never hidden. Screen readers hear each change through the live region;
      the bar itself stays readable (not aria-hidden) so a braille display can re-read the last message. Typing "read" moves focus here. -->
-<section class="banner-bar" aria-label="Messages">
+<section class="banner-bar" aria-label="Messages" data-i18n-attr="aria-label=h.messages">
   <div class="wrap">
     <div class="banner" id="banner" data-level="info" tabindex="-1">You play White. Tap a piece, or type a move like e4.</div>
-    <button class="icon-btn" type="button" id="bRepeat" aria-label="Repeat last message" aria-keyshortcuts="P" title="Repeat the last message (P)"><span class="ic" data-icon="repeat" aria-hidden="true"></span></button>
-    <button class="icon-btn" type="button" id="bStop" aria-label="Stop speaking" aria-keyshortcuts="X" title="Stop speaking (X)" hidden><span class="ic" data-icon="stop" aria-hidden="true"></span></button>
+    <button class="icon-btn" type="button" id="bRepeat" aria-label="Repeat last message" aria-keyshortcuts="P" title="Repeat the last message (P)" data-i18n-attr="aria-label=h.repeatLabel;title=h.repeatTitle"><span class="ic" data-icon="repeat" aria-hidden="true"></span></button>
+    <button class="icon-btn" type="button" id="bStop" aria-label="Stop speaking" aria-keyshortcuts="X" title="Stop speaking (X)" data-i18n-attr="aria-label=h.stopLabel;title=h.stopTitle" hidden><span class="ic" data-icon="stop" aria-hidden="true"></span></button>
   </div>
 </section>
 
@@ -57,23 +58,27 @@
   <section id="view-welcome" class="section view welcome" aria-labelledby="welH" hidden>
     <div id="welPick" class="wel-step">
       <div class="wel-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <h2 id="welH" tabindex="-1">How do you want to play?</h2>
-      <p>Pick the one that fits you best. It switches on the right settings, and you can change anything later on the Access tab.</p>
+      <h2 id="welH" tabindex="-1" data-i18n="h.welH">How do you want to play?</h2>
+      <p data-i18n="h.welP">Pick the one that fits you best. It switches on the right settings, and you can change anything later on the Access tab.</p>
       <div class="modes" id="welModes" role="group" aria-labelledby="welH"></div>
-      <button class="link-btn" type="button" id="welSkip">Skip for now</button>
+      <div class="wel-links">
+        <button class="link-btn" type="button" id="welSkip" data-i18n="h.welSkip">Skip for now</button>
+        <!-- Offered in the other language, so it can be read by someone who does not read this one. -->
+        <button class="link-btn" type="button" id="welLang"><span class="ic" data-icon="globe" aria-hidden="true"></span><span id="welLangText" lang="es" data-i18n="h.welLang">Ver la app en español</span></button>
+      </div>
     </div>
     <div id="welDone" class="wel-step" hidden>
       <span class="wel-badge" aria-hidden="true"><span class="ic" data-icon="check"></span></span>
       <h2 id="welDoneH" tabindex="-1">You're set</h2>
       <p id="welDoneText"></p>
-      <button class="btn primary big" type="button" id="welTour">Take the 3-minute tour</button>
-      <button class="btn big" type="button" id="welPlay">Start playing</button>
+      <button class="btn primary big" type="button" id="welTour" data-i18n="h.welTour">Take the 3-minute tour</button>
+      <button class="btn big" type="button" id="welPlay" data-i18n="h.welPlay">Start playing</button>
     </div>
   </section>
 
   <!-- PLAY -->
   <section id="view-play" class="view" aria-labelledby="playH">
-    <h2 id="playH" class="sr" tabindex="-1">Play</h2>
+    <h2 id="playH" class="sr" tabindex="-1" data-i18n="h.tabPlay">Play</h2>
     <div class="play">
       <div class="col board-col">
         <section class="lesson-card" id="lessonCard" aria-labelledby="lcTitle" data-state="goal" hidden>
@@ -95,7 +100,7 @@
             <button class="btn" id="lcBack" type="button" hidden>Back to lessons</button>
           </div>
           <details class="help" id="lcHelp" hidden>
-            <summary>If the app's speech does not work</summary>
+            <summary data-i18n="h.speechHelp">If the app's speech does not work</summary>
             <div id="lcHelpBody"></div>
           </details>
         </section>
@@ -103,9 +108,9 @@
         <div class="board-stack">
           <div class="board-scroll">
             <!-- An application region: JAWS and NVDA switch to forms/focus mode by themselves here, so the letter keys reach the board. -->
-            <div class="board-wrap" id="boardWrap" role="application" aria-label="Chessboard">
+            <div class="board-wrap" id="boardWrap" role="application" aria-label="Chessboard" data-i18n-attr="aria-label=h.chessboard">
               <div class="ranks" id="ranks" aria-hidden="true"></div>
-              <div class="board" id="board" role="grid" aria-label="Chessboard. Move between squares, then activate a square to pick up or place a piece."></div>
+              <div class="board" id="board" role="grid" aria-label="Chessboard. Move between squares, then activate a square to pick up or place a piece." data-i18n-attr="aria-label=h.boardLabel"></div>
               <div class="files" id="files" aria-hidden="true"></div>
             </div>
           </div>
@@ -116,21 +121,21 @@
             <span class="readout" id="readout"></span>
           </div>
           <details class="legend" id="legendBox">
-            <summary>What the marks on the board mean</summary>
+            <summary data-i18n="h.legend">What the marks on the board mean</summary>
             <ul>
-              <li><span class="lg lg-sel" aria-hidden="true"></span>Thick ring: the piece you picked up</li>
-              <li><span class="lg lg-dot" aria-hidden="true"></span>Dot: it can move here</li>
-              <li><span class="lg lg-cap" aria-hidden="true"></span>Dashed ring: it can capture here</li>
-              <li><span class="lg lg-last" aria-hidden="true"></span>Dashed border: part of the last move</li>
-              <li><span class="lg lg-check" aria-hidden="true"></span>Stripes: this king is in check</li>
-              <li><span class="lg lg-hint" aria-hidden="true"></span>Yellow outline: a hint</li>
+              <li><span class="lg lg-sel" aria-hidden="true"></span><span data-i18n="h.lgSel">Thick ring: the piece you picked up</span></li>
+              <li><span class="lg lg-dot" aria-hidden="true"></span><span data-i18n="h.lgDot">Dot: it can move here</span></li>
+              <li><span class="lg lg-cap" aria-hidden="true"></span><span data-i18n="h.lgCap">Dashed ring: it can capture here</span></li>
+              <li><span class="lg lg-last" aria-hidden="true"></span><span data-i18n="h.lgLast">Dashed border: part of the last move</span></li>
+              <li><span class="lg lg-check" aria-hidden="true"></span><span data-i18n="h.lgCheck">Stripes: this king is in check</span></li>
+              <li><span class="lg lg-hint" aria-hidden="true"></span><span data-i18n="h.lgHint">Yellow outline: a hint</span></li>
             </ul>
-            <p class="hint-text">Screen readers hear each of these as words on the square itself.</p>
+            <p class="hint-text" data-i18n="h.lgNote">Screen readers hear each of these as words on the square itself.</p>
           </details>
         </div>
 
         <div class="lc-tools" id="lessonActions" hidden>
-          <button class="chip-btn" id="lcHint" type="button" aria-keyshortcuts="H"><span class="ic" data-icon="hint" aria-hidden="true"></span>Show hint</button>
+          <button class="chip-btn" id="lcHint" type="button" aria-keyshortcuts="H"><span class="ic" data-icon="hint" aria-hidden="true"></span><span data-i18n="h.showHint">Show hint</span></button>
           <button class="chip-btn" id="lcRepeat" type="button"><span class="ic" data-icon="repeat" aria-hidden="true"></span><span id="lcRepeatText">Repeat goal</span></button>
         </div>
       </div>
@@ -147,62 +152,76 @@
           <h2 id="goTitle">Game over</h2>
           <p id="goText"></p>
           <div class="lc-actions">
-            <button class="btn primary big" type="button" id="goNew">New game</button>
-            <button class="btn" type="button" id="goReview">Review the moves</button>
+            <button class="btn primary big" type="button" id="goNew" data-i18n="h.newGame">New game</button>
+            <button class="btn" type="button" id="goReview" data-i18n="h.review">Review the moves</button>
+          </div>
+        </section>
+
+        <!-- Play-along: shown while the player uses a real board. -->
+        <section class="card along-card" id="paCard" aria-labelledby="paH" hidden>
+          <h2 id="paH"><span class="ic" data-icon="tactile" aria-hidden="true"></span><span data-i18n="h.paH">Playing on a real board</span></h2>
+          <p data-i18n="h.paP">Type each move in the box below. The app checks it, says the computer's replies for you to make on your board, and coaches you.</p>
+          <div class="test-row">
+            <button class="chip-btn" type="button" id="paCheck" aria-keyshortcuts="V"><span class="ic" data-icon="board" aria-hidden="true"></span><span data-i18n="h.paCheck">Check my board</span></button>
+            <button class="chip-btn" type="button" id="paOff"><span class="ic" data-icon="close" aria-hidden="true"></span><span data-i18n="h.paOff">Stop playing along</span></button>
           </div>
         </section>
 
         <div class="cmd-box">
-          <label class="label" for="cmdInput">Type a move or command</label>
+          <label class="label" for="cmdInput" data-i18n="h.cmdLabel">Type a move or command</label>
           <form class="cmd" id="cmdForm" autocomplete="off">
-            <input id="cmdInput" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e4, Nf3, board, help" aria-describedby="cmdHelp">
-            <button class="btn primary" type="submit">Go</button>
+            <input id="cmdInput" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e4, Nf3, board, help" aria-describedby="cmdHelp" data-i18n-attr="placeholder=h.cmdPlaceholder">
+            <button class="btn primary" type="submit" data-i18n="h.go">Go</button>
           </form>
-          <p id="cmdHelp" class="hint-text">Works with braille displays and voice dictation. Type help for every command, read to go to the last message, or press ? on the board.</p>
+          <p id="cmdHelp" class="hint-text" data-i18n="h.cmdHelp">Works with braille displays and voice dictation. Type help for every command, read to go to the last message, or press ? on the board.</p>
         </div>
 
-        <div class="toolbar" role="group" aria-label="Game tools">
-          <button class="tbtn" type="button" id="bDescribe" aria-keyshortcuts="B"><span class="ic" data-icon="board" aria-hidden="true"></span><span>Describe board</span></button>
-          <button class="tbtn" type="button" id="bLast" aria-keyshortcuts="L"><span class="ic" data-icon="last" aria-hidden="true"></span><span>Last move</span></button>
+        <div class="toolbar" role="group" aria-label="Game tools" data-i18n-attr="aria-label=h.gameTools">
+          <button class="tbtn" type="button" id="bDescribe" aria-keyshortcuts="B"><span class="ic" data-icon="board" aria-hidden="true"></span><span data-i18n="h.describe">Describe board</span></button>
+          <button class="tbtn" type="button" id="bLast" aria-keyshortcuts="L"><span class="ic" data-icon="last" aria-hidden="true"></span><span data-i18n="h.lastMove">Last move</span></button>
           <button class="tbtn" type="button" id="bUndo"><span class="ic" data-icon="undo" aria-hidden="true"></span><span id="bUndoText">Undo</span></button>
-          <button class="tbtn" type="button" id="bMore" aria-expanded="false" aria-controls="moreOpts"><span class="ic" data-icon="more" aria-hidden="true"></span><span>More</span></button>
+          <button class="tbtn" type="button" id="bMore" aria-expanded="false" aria-controls="moreOpts"><span class="ic" data-icon="more" aria-hidden="true"></span><span data-i18n="h.more">More</span></button>
         </div>
 
         <!-- A tray that opens in place under the toolbar: nothing is covered, and Tab can always leave it. -->
         <section class="sheet" id="moreOpts" aria-labelledby="moreH" tabindex="-1" hidden>
           <div class="sheet-head">
-            <h2 id="moreH">More options</h2>
-            <button class="icon-btn" type="button" id="bMoreClose" aria-label="Close more options"><span class="ic" data-icon="close" aria-hidden="true"></span></button>
+            <h2 id="moreH" data-i18n="h.moreH">More options</h2>
+            <button class="icon-btn" type="button" id="bMoreClose" aria-label="Close more options" data-i18n-attr="aria-label=h.closeMore"><span class="ic" data-icon="close" aria-hidden="true"></span></button>
           </div>
           <div class="sheet-grid">
-            <button class="tbtn" type="button" id="bFlip"><span class="ic" data-icon="flip" aria-hidden="true"></span><span>Flip board</span></button>
-            <button class="tbtn" type="button" id="bNew"><span class="ic" data-icon="plus" aria-hidden="true"></span><span>New game</span></button>
+            <button class="tbtn" type="button" id="bFlip"><span class="ic" data-icon="flip" aria-hidden="true"></span><span data-i18n="h.flip">Flip board</span></button>
+            <button class="tbtn" type="button" id="bNew"><span class="ic" data-icon="plus" aria-hidden="true"></span><span data-i18n="h.newGame">New game</span></button>
           </div>
           <div id="oppPanel">
-            <span class="label" id="oppL">Opponent</span>
+            <span class="label" id="oppL" data-i18n="h.opponent">Opponent</span>
             <div class="seg" role="radiogroup" aria-labelledby="oppL">
-              <label><input type="radio" name="opp" id="oppCpu" value="cpu"><span>Computer</span></label>
-              <label><input type="radio" name="opp" id="oppHuman" value="human"><span>Friend on this device</span></label>
+              <label><input type="radio" name="opp" id="oppCpu" value="cpu"><span data-i18n="h.oppCpu">Computer</span></label>
+              <label><input type="radio" name="opp" id="oppHuman" value="human"><span data-i18n="h.oppHuman">Friend on this device</span></label>
             </div>
           </div>
           <div id="sidePanel">
-            <span class="label" id="sideL">You play</span>
+            <span class="label" id="sideL" data-i18n="h.youPlay">You play</span>
             <div class="seg" role="radiogroup" aria-labelledby="sideL">
-              <label><input type="radio" name="side" id="sideW" value="w"><span>White, moves first</span></label>
-              <label><input type="radio" name="side" id="sideB" value="b"><span>Black, computer starts</span></label>
+              <label><input type="radio" name="side" id="sideW" value="w"><span data-i18n="h.sideW">White, moves first</span></label>
+              <label><input type="radio" name="side" id="sideB" value="b"><span data-i18n="h.sideB">Black, computer starts</span></label>
             </div>
+          </div>
+          <div id="alongPanel" class="opt along-opt">
+            <div class="opt-head"><label for="paToggle" data-i18n="h.paToggle">Play along on a real board</label><span class="switch"><input type="checkbox" role="switch" id="paToggle" aria-describedby="paToggleD"><span></span></span></div>
+            <p id="paToggleD" data-i18n="h.paToggleD">Use your own tactile or regular chess set. Type each move here, and the app checks it, tells you the computer's replies and coaches you.</p>
           </div>
         </section>
 
         <details class="card moves" id="movesBox">
-          <summary><span class="ic" data-icon="last" aria-hidden="true"></span>Moves <span class="sum-note" id="moveCount">no moves yet</span></summary>
-          <p class="hint-text" id="moveEmpty">No moves yet. The whole game will be listed here in plain words.</p>
-          <ol class="move-list" id="moveList" aria-label="Moves played, in order" tabindex="0"></ol>
+          <summary><span class="ic" data-icon="last" aria-hidden="true"></span><span data-i18n="h.moves">Moves</span> <span class="sum-note" id="moveCount">no moves yet</span></summary>
+          <p class="hint-text" id="moveEmpty" data-i18n="h.moveEmpty">No moves yet. The whole game will be listed here in plain words.</p>
+          <ol class="move-list" id="moveList" aria-label="Moves played, in order" data-i18n-attr="aria-label=h.moveList" tabindex="0"></ol>
         </details>
 
         <details class="card captions" id="capBox">
-          <summary><span class="ic" data-icon="captions" aria-hidden="true"></span>Captions <span class="sum-note">every message, newest first</span></summary>
-          <ol class="log" id="log" aria-label="Everything the app has announced, newest first" tabindex="0"></ol>
+          <summary><span class="ic" data-icon="captions" aria-hidden="true"></span><span data-i18n="h.captions">Captions</span> <span class="sum-note" data-i18n="h.captionsNote">every message, newest first</span></summary>
+          <ol class="log" id="log" aria-label="Everything the app has announced, newest first" data-i18n-attr="aria-label=h.logLabel" tabindex="0"></ol>
         </details>
       </div>
     </div>
@@ -211,115 +230,221 @@
   <!-- LEARN -->
   <section id="view-learn" class="section view" aria-labelledby="learnH" hidden>
     <header class="page-head">
-      <h2 id="learnH" tabindex="-1">Learn</h2>
-      <p>Short lessons on the real board. Nothing moves on until you say so. Press H for a hint at any step.</p>
+      <h2 id="learnH" tabindex="-1" data-i18n="h.tabLearn">Learn</h2>
+      <p data-i18n="h.learnP">Short lessons and puzzles on the real board. Nothing moves on until you say so. Press H for a hint at any step.</p>
     </header>
+    <section class="card class-card" id="classCard" aria-labelledby="classH">
+      <h3 id="classH" tabindex="-1">Class assignment</h3>
+      <div id="classBody"></div>
+    </section>
     <section class="card progress-card" aria-labelledby="progH">
-      <h3 id="progH">Your progress</h3>
+      <h3 id="progH" data-i18n="h.progH">Your progress</h3>
       <p class="progress-text" id="progress"></p>
       <progress id="progressBar" value="0" max="1" aria-hidden="true"></progress>
-      <p class="all-done" id="lessonsAll" hidden><span class="ic" data-icon="check" aria-hidden="true"></span>Every lesson done. Practise any of them again, or play a full game.</p>
+      <p class="all-done" id="lessonsAll" hidden><span class="ic" data-icon="check" aria-hidden="true"></span><span data-i18n="h.allDone">Every lesson done. Practise any of them again, or play a full game.</span></p>
       <button class="btn primary big" type="button" id="bContinue">Start here</button>
     </section>
     <div class="units" id="lessons"></div>
 
+    <section aria-labelledby="pzH" class="sub unit">
+      <div class="unit-head"><h3 id="pzH" tabindex="-1"><span class="ic" data-icon="puzzle" aria-hidden="true"></span><span data-i18n="h.pzH">Puzzles</span></h3></div>
+      <p data-i18n="h.pzP">Find the best move. Each position is described in words, so you can solve it by ear, by touch or by sight.</p>
+      <p class="progress-text" id="pzProgress"></p>
+      <div id="puzzles"></div>
+    </section>
+
     <section aria-labelledby="feelH" class="sub">
-      <h3 id="feelH">Know the pieces</h3>
-      <p id="feelIntro">Select a piece to hear how it moves and feel its vibration. Short buzzes are the smaller pieces, long buzzes the bigger ones.</p>
+      <h3 id="feelH" data-i18n="h.feelH">Know the pieces</h3>
+      <p id="feelIntro" data-i18n="h.feelP">Select a piece to hear how it moves and feel its vibration. Short buzzes are the smaller pieces, long buzzes the bigger ones.</p>
       <div class="feel" id="feel"></div>
     </section>
 
+    <details class="card" id="sheetsBox">
+      <summary><span class="ic" data-icon="print" aria-hidden="true"></span><span data-i18n="h.sheetsH">Printable sheets: braille and large print</span></summary>
+      <p data-i18n="h.sheetsP">Every lesson and puzzle set as a sheet, with the positions written out and the answers on a separate page.</p>
+      <ul>
+        <li data-i18n-html="h.sheetsBraille"><strong>Braille-ready text</strong> is laid out 40 characters a line and 25 lines a page. Open it in Duxbury, BrailleBlaster or your embosser's software to turn it into contracted braille.</li>
+        <li data-i18n-html="h.sheetsPrint"><strong>Large print</strong> opens your printer, in big, high-contrast type.</li>
+      </ul>
+      <div class="sheet-tools">
+        <label class="label" for="shPick" data-i18n="h.sheetPick">Sheet</label>
+        <select id="shPick"></select>
+        <div class="test-row">
+          <button class="btn" type="button" id="shText"><span class="ic" data-icon="download" aria-hidden="true"></span><span data-i18n="h.sheetText">Download braille-ready text</span></button>
+          <button class="btn" type="button" id="shPrint"><span class="ic" data-icon="print" aria-hidden="true"></span><span data-i18n="h.sheetPrint">Print in large print</span></button>
+        </div>
+      </div>
+    </details>
+
     <details class="card" id="wordsBox">
-      <summary>Chess words</summary>
+      <summary data-i18n="h.wordsH">Chess words</summary>
       <dl class="glossary">
-        <div><dt>File</dt><dd>A column of squares, named a to h.</dd></div>
-        <div><dt>Rank</dt><dd>A row of squares, numbered 1 to 8.</dd></div>
-        <div><dt>Capture</dt><dd>Moving onto an enemy piece, which removes it from the board.</dd></div>
-        <div><dt>Check</dt><dd>The king is under attack and must be saved right away.</dd></div>
-        <div><dt>Checkmate</dt><dd>The king is in check with no way out. The game is over and the attacker wins.</dd></div>
-        <div><dt>Stalemate</dt><dd>A player is not in check but has no legal move. The game is a draw.</dd></div>
-        <div><dt>Castling</dt><dd>The king moves two squares toward a rook, and the rook jumps to its other side.</dd></div>
-        <div><dt>Promotion</dt><dd>A pawn that reaches the far side becomes a queen, rook, bishop or knight.</dd></div>
-        <div><dt>En passant</dt><dd>A pawn captures an enemy pawn that has just moved two squares past it.</dd></div>
-        <div><dt>Hanging piece</dt><dd>A piece nobody guards. It can be taken for free.</dd></div>
-        <div><dt>Fork</dt><dd>One piece attacks two enemy pieces at once.</dd></div>
-        <div><dt>Skewer</dt><dd>An attack on a big piece that has a smaller one behind it on the same line.</dd></div>
+        <div><dt data-i18n="h.gFile">File</dt><dd data-i18n="h.gFileD">A column of squares, named a to h.</dd></div>
+        <div><dt data-i18n="h.gRank">Rank</dt><dd data-i18n="h.gRankD">A row of squares, numbered 1 to 8.</dd></div>
+        <div><dt data-i18n="h.gCapture">Capture</dt><dd data-i18n="h.gCaptureD">Moving onto an enemy piece, which removes it from the board.</dd></div>
+        <div><dt data-i18n="h.gCheck">Check</dt><dd data-i18n="h.gCheckD">The king is under attack and must be saved right away.</dd></div>
+        <div><dt data-i18n="h.gMate">Checkmate</dt><dd data-i18n="h.gMateD">The king is in check with no way out. The game is over and the attacker wins.</dd></div>
+        <div><dt data-i18n="h.gStale">Stalemate</dt><dd data-i18n="h.gStaleD">A player is not in check but has no legal move. The game is a draw.</dd></div>
+        <div><dt data-i18n="h.gCastle">Castling</dt><dd data-i18n="h.gCastleD">The king moves two squares toward a rook, and the rook jumps to its other side.</dd></div>
+        <div><dt data-i18n="h.gPromo">Promotion</dt><dd data-i18n="h.gPromoD">A pawn that reaches the far side becomes a queen, rook, bishop or knight.</dd></div>
+        <div><dt data-i18n="h.gEp">En passant</dt><dd data-i18n="h.gEpD">A pawn captures an enemy pawn that has just moved two squares past it.</dd></div>
+        <div><dt data-i18n="h.gHang">Hanging piece</dt><dd data-i18n="h.gHangD">A piece nobody guards. It can be taken for free.</dd></div>
+        <div><dt data-i18n="h.gFork">Fork</dt><dd data-i18n="h.gForkD">One piece attacks two enemy pieces at once.</dd></div>
+        <div><dt data-i18n="h.gPin">Pin</dt><dd data-i18n="h.gPinD">A piece cannot move without exposing a bigger piece, often the king, behind it.</dd></div>
+        <div><dt data-i18n="h.gSkewer">Skewer</dt><dd data-i18n="h.gSkewerD">An attack on a big piece that has a smaller one behind it on the same line.</dd></div>
+        <div><dt data-i18n="h.gDisc">Discovered attack</dt><dd data-i18n="h.gDiscD">One piece moves out of the way, and the piece behind it attacks.</dd></div>
       </dl>
     </details>
 
     <details class="card" id="howBox">
-      <summary>How Touchpoint works</summary>
-      <p>Every square is a labelled control, so VoiceOver and TalkBack read it aloud as "e4, white pawn", and refreshable braille displays show the same text. Deaf players get a caption for every move and a visual alert for check. Deafblind players can type moves from a braille keyboard, and on Android they can feel the board by vibration. Nothing relies on colour alone: selected, last-move and check squares each have their own pattern.</p>
+      <summary data-i18n="h.howH">How TouchChess works</summary>
+      <p data-i18n="h.howP">Every square is a labelled control, so VoiceOver, TalkBack, NVDA and JAWS read it aloud as "e4, white pawn", and refreshable braille displays show the same text. Deaf players get a caption for every move and a visual alert for check. Deafblind players can type moves from a braille keyboard, and on Android they can feel the board by vibration. Players with a tactile board can play on it and use the app as referee. Nothing relies on colour alone: selected, last-move and check squares each have their own pattern.</p>
     </details>
+
+    <section class="card teach-link" aria-labelledby="teachLinkH">
+      <h3 id="teachLinkH" data-i18n="h.teachLinkH">For teachers</h3>
+      <p data-i18n="h.teachLinkP">Assign lessons and puzzles with a class code, then see each student's progress. No accounts, and student names stay on your device.</p>
+      <button class="btn" type="button" id="bTeach"><span class="ic" data-icon="teach" aria-hidden="true"></span><span data-i18n="h.teachOpen">Open teacher mode</span></button>
+    </section>
+  </section>
+
+  <!-- TEACHER MODE -->
+  <section id="view-teach" class="section view" aria-labelledby="teachH" hidden>
+    <header class="page-head">
+      <h2 id="teachH" tabindex="-1" data-i18n="h.teachH">For teachers</h2>
+      <p data-i18n="h.teachP">Give your class a code, and get a code back from each student showing what they have finished. There are no accounts, no server and no tracking.</p>
+      <button class="link-btn" type="button" id="teachBack" data-i18n="h.teachBack">Back to Learn</button>
+    </header>
+
+    <section class="card" aria-labelledby="tMakeH">
+      <h3 id="tMakeH" data-i18n="h.tMakeH">1. Make an assignment</h3>
+      <p class="hint-text" data-i18n="h.tMakeP">Choose what your students should do. You get a class code and a link to share.</p>
+      <div id="tPick" class="pick-groups"></div>
+      <label class="label" for="tPuzzles" data-i18n="h.tPuzzles">Puzzles to solve, from any set</label>
+      <select id="tPuzzles">
+        <option value="0" data-i18n="h.tPuzzles0">None</option>
+        <option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="24" data-i18n="h.tPuzzlesAll">All 24</option>
+      </select>
+      <div class="test-row"><button class="btn primary" type="button" id="tMake" data-i18n="h.tMake">Make the class code</button></div>
+      <p class="form-msg" id="tMsg" hidden></p>
+      <div class="code-out" id="tOut" hidden>
+        <p class="label" id="tCodeL" data-i18n="h.tCodeL">Class code</p>
+        <p class="code" id="tCode" tabindex="-1" aria-labelledby="tCodeL tCode"></p>
+        <p class="hint-text" id="tSummary"></p>
+        <label class="label" for="tLink" data-i18n="h.tLink">Link that joins the class</label>
+        <input id="tLink" type="text" readonly>
+        <div class="test-row">
+          <button class="chip-btn" type="button" id="tCopyCode"><span class="ic" data-icon="copy" aria-hidden="true"></span><span data-i18n="h.tCopyCode">Copy code</span></button>
+          <button class="chip-btn" type="button" id="tCopyLink"><span class="ic" data-icon="copy" aria-hidden="true"></span><span data-i18n="h.tCopyLink">Copy link</span></button>
+          <button class="chip-btn" type="button" id="tSpell"><span class="ic" data-icon="ear" aria-hidden="true"></span><span data-i18n="h.tSpell">Spell it out</span></button>
+        </div>
+        <p class="hint-text" data-i18n="h.tShare">Students type the code on their Learn tab, under Class assignment, or open the link.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="tCheckH">
+      <h3 id="tCheckH" data-i18n="h.tCheckH">2. Check progress</h3>
+      <p class="hint-text" data-i18n="h.tCheckP">Each student chooses "Make my progress code" on their Learn tab and gives it to you. Add it here. Adding the same name again updates that student.</p>
+      <form id="tAddForm" class="add-form" autocomplete="off">
+        <div><label class="label" for="tName" data-i18n="h.tName">Student name or nickname</label><input id="tName" type="text" aria-describedby="tNameHelp"><p class="hint-text" id="tNameHelp" data-i18n="h.tNameHelp">Kept only on this device.</p></div>
+        <div><label class="label" for="tStudentCode" data-i18n="h.tStudentCode">Progress code</label><input id="tStudentCode" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></div>
+        <button class="btn primary" type="submit" data-i18n="h.tAdd">Add</button>
+      </form>
+      <p class="form-msg" id="tAddMsg" hidden></p>
+      <p class="hint-text" id="tEmpty" data-i18n="h.tEmpty">No students added yet.</p>
+      <div class="table-scroll" id="tTableWrap" tabindex="0" role="region" aria-label="Student progress" data-i18n-attr="aria-label=h.tTable" hidden>
+        <table class="roster">
+          <thead><tr><th scope="col" data-i18n="h.colStudent">Student</th><th scope="col" data-i18n="h.colDone">Assigned items done</th><th scope="col" data-i18n="h.colMissing">Still to do</th><th scope="col" data-i18n="h.colPuzzles">Puzzles solved</th><th scope="col" data-i18n="h.colDate">Code made</th><th scope="col"><span class="sr" data-i18n="h.colActions">Actions</span></th></tr></thead>
+          <tbody id="tRoster"></tbody>
+        </table>
+      </div>
+      <div class="test-row"><button class="btn" type="button" id="tCsv" hidden><span class="ic" data-icon="download" aria-hidden="true"></span><span data-i18n="h.tCsv">Download as a spreadsheet</span></button></div>
+    </section>
+
+    <section class="card" aria-labelledby="tPrivH">
+      <h3 id="tPrivH" data-i18n="h.tPrivH">Privacy</h3>
+      <p data-i18n="h.tPrivP">Codes hold no names and no personal details: only which lessons and puzzle sets are assigned or finished, how many puzzles are solved, and the day the code was made. Your student list is saved only in this browser on this device. Clearing the browser's data removes it, so download the spreadsheet if you want to keep it.</p>
+      <p data-i18n="h.tSheets">Printable braille-ready and large-print sheets for every lesson are on the Learn tab.</p>
+    </section>
   </section>
 
   <!-- OPTIONS -->
   <section id="view-options" class="section view" aria-labelledby="optH" hidden>
     <header class="page-head">
-      <h2 id="optH" tabindex="-1">Access settings</h2>
-      <p>Your choices are saved on this device. App speech is the one exception: it starts off each visit.</p>
+      <h2 id="optH" tabindex="-1" data-i18n="h.optH">Access settings</h2>
+      <p data-i18n="h.optP">Your choices are saved on this device. App speech is the one exception: it starts off each visit.</p>
     </header>
     <section class="card" aria-labelledby="presetL">
-      <h3 id="presetL">How do you want to play?</h3>
-      <p class="hint-text">Pick one to switch on the right settings. You can fine-tune everything below.</p>
+      <h3 id="presetL" data-i18n="h.welH">How do you want to play?</h3>
+      <p class="hint-text" data-i18n="h.presetP">Pick one to switch on the right settings. You can fine-tune everything below.</p>
       <div class="modes presets" id="presets" role="group" aria-labelledby="presetL"></div>
     </section>
     <div class="opts" id="opts"></div>
 
     <details class="card help" id="speechHelp">
-      <summary>If the app's speech does not work</summary>
+      <summary data-i18n="h.speechHelp">If the app's speech does not work</summary>
       <div id="speechHelpBody">
         <ul>
-          <li><strong>Using a screen reader?</strong> You do not need the app's speech. VoiceOver, TalkBack, NVDA and JAWS read everything already. Leave App speech off so you do not hear things twice.</li>
-          <li><strong>Using a braille display?</strong> Every message stays in the message bar at the top and in Captions on the Play tab, newest first. Type read in the move box to move to the message bar, so your display keeps the last message for as long as you need.</li>
-          <li><strong>Turn it on.</strong> Use the Speech button at the top. It starts off each visit, and only talks after you press a key or tap.</li>
-          <li><strong>Check the volume.</strong> Turn up the device volume, and on an iPhone check the ring and silent switch: silent mode mutes web speech. Check that headphones or a Bluetooth speaker are connected, or unplugged.</li>
-          <li><strong>Try another voice.</strong> Choose a different Voice in Speech and sound above, then use Test voice. On Windows and Android, voices may need to be downloaded in the device's own speech settings.</li>
-          <li><strong>Try another browser.</strong> Some browsers have no voices. Chrome, Edge and Safari usually do.</li>
-          <li><strong>Still nothing?</strong> Every message is also written in the message bar at the top and in Captions on the Play tab, so you can keep playing.</li>
+          <li data-i18n-html="h.sh1"><strong>Using a screen reader?</strong> You do not need the app's speech. VoiceOver, TalkBack, NVDA and JAWS read everything already. Leave App speech off so you do not hear things twice.</li>
+          <li data-i18n-html="h.sh2"><strong>Using a braille display?</strong> Every message stays in the message bar at the top and in Captions on the Play tab, newest first. Type read in the move box to move to the message bar, so your display keeps the last message for as long as you need.</li>
+          <li data-i18n-html="h.sh3"><strong>Turn it on.</strong> Use the Speech button at the top. It starts off each visit, and only talks after you press a key or tap.</li>
+          <li data-i18n-html="h.sh4"><strong>Check the volume.</strong> Turn up the device volume, and on an iPhone check the ring and silent switch: silent mode mutes web speech. Check that headphones or a Bluetooth speaker are connected, or unplugged.</li>
+          <li data-i18n-html="h.sh5"><strong>Try another voice.</strong> Choose a different Voice in Speech and sound above, then use Test voice. On Windows and Android, voices may need to be downloaded in the device's own speech settings. For Spanish, a Spanish voice must be installed on the device.</li>
+          <li data-i18n-html="h.sh6"><strong>Try another browser.</strong> Some browsers have no voices. Chrome, Edge and Safari usually do.</li>
+          <li data-i18n-html="h.sh7"><strong>Still nothing?</strong> Every message is also written in the message bar at the top and in Captions on the Play tab, so you can keep playing.</li>
         </ul>
       </div>
     </details>
 
     <details class="card" id="keysBox">
-      <summary>Keyboard and braille keyboard shortcuts</summary>
-      <p class="flush">These work while a square on the board has focus.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Shortcuts table">
+      <summary data-i18n="h.keysH">Keyboard and braille keyboard shortcuts</summary>
+      <p class="flush" data-i18n="h.keysP">These work while a square on the board has focus. The keys are the same in every language.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Shortcuts table" data-i18n-attr="aria-label=h.keysTable">
       <table class="keys">
-        <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+        <thead><tr><th scope="col" data-i18n="h.kKey">Key</th><th scope="col" data-i18n="h.kDoes">What it does</th></tr></thead>
         <tbody>
-        <tr><td><kbd>Arrows</kbd></td><td>Move around the board</td></tr>
-        <tr><td><kbd>J</kbd> <kbd>Shift</kbd>+<kbd>J</kbd></td><td>Jump to your next or previous piece</td></tr>
-        <tr><td><kbd>O</kbd> <kbd>Shift</kbd>+<kbd>O</kbd></td><td>Jump to the opponent's next or previous piece</td></tr>
-        <tr><td><kbd>K</kbd></td><td>Jump to your king</td></tr>
-        <tr><td><kbd>T</kbd> <kbd>Shift</kbd>+<kbd>T</kbd></td><td>After picking up a piece, jump through the squares it can go to</td></tr>
-        <tr><td><kbd>?</kbd></td><td>What can I do right now?</td></tr>
-        <tr><td><kbd>W</kbd></td><td>Which of my pieces are in danger?</td></tr>
-        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Jump to the start or end of this rank</td></tr>
-        <tr><td><kbd>Enter</kbd> <kbd>Space</kbd></td><td>Pick up a piece, then place it</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>Put the piece back down, and stop speech</td></tr>
-        <tr><td><kbd>B</kbd> or <kbd>D</kbd></td><td>Describe the whole board</td></tr>
-        <tr><td><kbd>L</kbd></td><td>Repeat the last move</td></tr>
-        <tr><td><kbd>M</kbd></td><td>Where can the piece on this square go?</td></tr>
-        <tr><td><kbd>A</kbd></td><td>Which pieces attack this square?</td></tr>
-        <tr><td><kbd>R</kbd></td><td>Read this rank from left to right</td></tr>
-        <tr><td><kbd>F</kbd></td><td>Read this file from near to far</td></tr>
-        <tr><td><kbd>S</kbd></td><td>Whose turn is it, and what has been captured?</td></tr>
-        <tr><td><kbd>P</kbd></td><td>Say the last message again</td></tr>
-        <tr><td><kbd>X</kbd></td><td>Stop the app's speech</td></tr>
-        <tr><td><kbd>H</kbd></td><td>Hint: in a lesson, the next step; in a game, a suggested move</td></tr>
-        <tr><td><kbd>N</kbd></td><td>Next lesson step</td></tr>
+        <tr><td><kbd data-i18n="h.kArrows">Arrows</kbd></td><td data-i18n="h.kArrowsD">Move around the board</td></tr>
+        <tr><td><kbd>J</kbd> <kbd>Shift</kbd>+<kbd>J</kbd></td><td data-i18n="h.kJ">Jump to your next or previous piece</td></tr>
+        <tr><td><kbd>O</kbd> <kbd>Shift</kbd>+<kbd>O</kbd></td><td data-i18n="h.kO">Jump to the opponent's next or previous piece</td></tr>
+        <tr><td><kbd>K</kbd></td><td data-i18n="h.kK">Jump to your king</td></tr>
+        <tr><td><kbd>T</kbd> <kbd>Shift</kbd>+<kbd>T</kbd></td><td data-i18n="h.kT">After picking up a piece, jump through the squares it can go to</td></tr>
+        <tr><td><kbd>?</kbd></td><td data-i18n="h.kQ">What can I do right now?</td></tr>
+        <tr><td><kbd>W</kbd></td><td data-i18n="h.kW">Which of my pieces are in danger?</td></tr>
+        <tr><td><kbd>E</kbd></td><td data-i18n="h.kE">Who is ahead? (Stockfish weighs up the position)</td></tr>
+        <tr><td><kbd>V</kbd></td><td data-i18n="h.kV">Read the position rank by rank, to check a real board</td></tr>
+        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td data-i18n="h.kHome">Jump to the start or end of this rank</td></tr>
+        <tr><td><kbd>Enter</kbd> <kbd>Space</kbd></td><td data-i18n="h.kEnter">Pick up a piece, then place it</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td data-i18n="h.kEsc">Put the piece back down, and stop speech</td></tr>
+        <tr><td><kbd>B</kbd> or <kbd>D</kbd></td><td data-i18n="h.kB">Describe the whole board</td></tr>
+        <tr><td><kbd>L</kbd></td><td data-i18n="h.kL">Repeat the last move</td></tr>
+        <tr><td><kbd>M</kbd></td><td data-i18n="h.kM">Where can the piece on this square go?</td></tr>
+        <tr><td><kbd>A</kbd></td><td data-i18n="h.kA">Which pieces attack this square?</td></tr>
+        <tr><td><kbd>R</kbd></td><td data-i18n="h.kR">Read this rank from left to right</td></tr>
+        <tr><td><kbd>F</kbd></td><td data-i18n="h.kF">Read this file from near to far</td></tr>
+        <tr><td><kbd>S</kbd></td><td data-i18n="h.kS">Whose turn is it, and what has been captured?</td></tr>
+        <tr><td><kbd>P</kbd></td><td data-i18n="h.kP">Say the last message again</td></tr>
+        <tr><td><kbd>X</kbd></td><td data-i18n="h.kX">Stop the app's speech</td></tr>
+        <tr><td><kbd>H</kbd></td><td data-i18n="h.kH">Hint: in a lesson or puzzle, the next step; in a game, a suggested move</td></tr>
+        <tr><td><kbd>N</kbd></td><td data-i18n="h.kN">Next lesson step or puzzle</td></tr>
         </tbody>
       </table>
       </div>
-      <p class="flush">In the command box you can also type: board, last, history, status, danger, hint, undo, flip, new, again, read, stop, speech on, speech off, tutorial, next, repeat, leave, moves e2, attacks e4, rank 4, file e, about knight.</p>
+      <p class="flush" data-i18n="h.keysTyped">In the command box you can also type: board, last, history, status, danger, hint, who is ahead, check board, play along, undo, flip, new, again, read, stop, speech on, speech off, tutorial, next, repeat, leave, moves e2, attacks e4, rank 4, file e, about knight.</p>
     </details>
   </section>
 </main>
 
+<!-- Filled in only to print a large-print lesson sheet. -->
+<div id="printArea" class="print-area"></div>
 
+<script src="js/i18n.js"></script>
+<script src="js/i18n-es.js"></script>
 <script src="js/vendor/chess.js"></script>
 <script src="js/lessons.js"></script>
+<script src="js/lessons-es.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/engine.js"></script>
 <script src="js/app.js"></script>
+<script src="js/class.js"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-# Accessibility statement: Touchpoint Chess
+# Accessibility statement: TouchChess
 
-Last reviewed: 15 November 2026
+Last reviewed: 29 December 2026
 
 ## Our goal
 
-Touchpoint Chess is a practice tool for chess students who are blind or have low vision, and for their teachers. We want it to work well with the tools students already use: screen readers, braille displays, keyboards, zoom, high contrast and large text.
+TouchChess is a practice tool for chess students who are blind or have low vision, and for their teachers. We want it to work well with the tools students already use: screen readers, braille displays, keyboards, zoom, high contrast and large text.
 
 ## The standard we aim for
 
@@ -23,6 +23,11 @@ We aim to meet the **Web Content Accessibility Guidelines (WCAG) 2.2, level AA**
 - **No pop-ups.** Confirmations and the promotion choice appear in the page itself. The app never uses alert, confirm or prompt boxes.
 - **First visit.** One question in the page, "How do you want to play?" (Listen, Feel, See, Calm, screen reader or Deaf), switches on the right settings. Skip is always there.
 - **Tutorial.** A "How to use" tour is offered after that question and can be reopened at any time from the Help button. You try each action yourself, and it tells you when you got it right.
+- **Spanish.** Every word the app shows or says, every lesson, puzzle and the tour are in Spanish. The page tells screen readers its language, so they switch voice, and speech asks the device for a Spanish voice. Spanish piece letters (R, D, T, A, C) and commands (tablero, pista, deshacer) work, and English commands still work too.
+- **Playing on a real board.** Students with their own tactile set can type each move. The app checks it, explains why an illegal move is illegal (for example, that the way is blocked by the pawn on e2), says the computer's reply so they can make it on their board, and gives coach tips. V or "check board" reads the whole position rank by rank, to compare against the real board.
+- **Stockfish.** The computer and the hints can use Stockfish, which runs on the device and offline. If a device cannot run it, the app says so once and uses its own simpler engine.
+- **Puzzles and sheets.** 24 puzzles are described in words, so they can be solved by ear, touch or sight. Every lesson and puzzle set can be downloaded as braille-ready text (40 cells a line, 25 lines a page, answers on a separate page) or printed in large print.
+- **Teacher mode and privacy.** Teachers assign work with a class code and read progress from codes students send back. There are no accounts and no server. Codes contain only which lessons are assigned or finished, how many puzzles were solved, and the day the code was made. Student names are typed by the teacher and stay in the teacher's browser.
 - **Motion.** Pieces lift and slide in 200 ms. Nothing moves with reduced motion turned on, or in Calm mode.
 
 ## What we tested
@@ -37,9 +42,20 @@ All of these were run in Google Chrome with automated tests (`tests/test_app.py`
 | Reflow at 200% and 400% zoom, at 400, 390 and 360 px wide, and with the WCAG text-spacing override | Pass |
 | Contrast of every colour pair, measured from the page in 6 themes | All pass. Lowest text pair is 5.32:1 (needs 4.5:1); lowest non-text pair is 3.34:1 (needs 3:1) |
 | Chess rules: legal moves, check, checkmate, castling both ways, en passant, promotion, undo | Pass |
+| Stockfish: legal moves, finds mate, each level answers, falls back if blocked, position score | Pass |
+| Puzzles: every answer checked by Stockfish to be best, wrong moves put back, alternative answers accepted, progress saved | Pass |
+| Referee and coach explanations, play-along mode | Pass |
+| Class and progress codes: round trip, mistyped codes caught, join link, roster, spreadsheet download | Pass |
+| Spanish: every string, page text, lesson step and choice translated; no unfilled placeholders over a long game; language switch keeps the game | Pass |
+| Sheets: every line 40 characters or fewer, every page 25 lines or fewer | Pass |
 | Speech: off before any action, voice, speed and volume used, repeat, stop, screen reader still gets everything with speech off | Pass, using a stand-in speech engine |
 
 ## Known limitations
+
+- **Spanish has not been reviewed by a native-speaking teacher.** It is written in neutral Latin American Spanish. Please tell us about anything that reads oddly.
+- **Braille sheets have not been embossed.** They are laid out for 40-cell, 25-line pages and are meant to go through Duxbury, BrailleBlaster or embosser software. We have not yet checked the result on paper with a braille reader.
+- **Progress codes are self-reported.** They protect privacy, not against cheating: a determined student could make a code by hand. They are meant for classroom check-ins, not grades.
+- **Stockfish downloads 7 MB** the first time it is used or while the app saves itself for offline use. On a slow connection the strong levels may take a moment the first time.
 
 - **Not yet tested with real assistive technology.** We have not yet tried VoiceOver, NVDA, JAWS, TalkBack or a braille display with a real user. We would welcome testers who use JAWS or a braille display every day. A checklist for doing this is in [screen-reader-test-checklist.md](screen-reader-test-checklist.md). Automated tests cannot tell us whether the app is pleasant or easy to use.
 - **Chrome only.** We have not run the tests in Safari, Firefox or Edge.

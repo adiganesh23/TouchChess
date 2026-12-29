@@ -28,9 +28,9 @@ On a computer, the board needs the screen reader's **focus mode** (NVDA), **form
 |---|---|---|---|
 | 1.1 | Open the app for the first time | You hear "How do you want to play?". Nothing talks before you touch or press anything, apart from the screen reader itself | |
 | 1.1a | Choose "I use a screen reader" | Focus moves to "You're set: I use a screen reader". App speech stays off | |
-| 1.1b | Choose "Take the 3-minute tour" | You hear "How to use Touchpoint" and step 1 | |
+| 1.1b | Choose "Take the 3-minute tour" | You hear "How to use TouchChess" and step 1 | |
 | 1.2 | Move through the page from the top | First: "Skip to main content", then "Skip to the chessboard" | |
-| 1.3 | Find the headings list (VO: Rotor; NVDA: H or Insert + F7; TalkBack: reading controls set to Headings) | One "Touchpoint Chess" heading, then the tutorial heading | |
+| 1.3 | Find the headings list (VO: Rotor; NVDA: H or Insert + F7; TalkBack: reading controls set to Headings) | One "TouchChess" heading, then the tutorial heading | |
 | 1.4 | Find the landmarks (VO: Rotor; NVDA: D; TalkBack: Landmarks) | Banner, Messages region, Main and Sections navigation | |
 | 1.5 | Choose Next step, then do tutorial step 2: reach e4 on the board | Each square you move to is read once, as "e3, empty". When you reach e4 you hear "Correct, that is e4…" | |
 | 1.6 | Step 3: pick up the e2 pawn, then drop it on e4 | "Picked up white pawn on e2. It can go to e3, e4." Then a move message ending with "Correct" | |
@@ -136,6 +136,19 @@ Run with a braille display connected. For a DeafBlind tester, mute the screen re
 | 8.6 | Tab onto the board and move with the arrows and J, O, K, T | Each square's name and piece show on the display, and no key is taken by the screen reader | |
 | 8.7 | Android with TalkBack: touch and drag across the board | Each piece has its own vibration pattern, and the square shows in braille | |
 | 8.8 | Play five moves with speech muted, using only typing, the message bar and Captions | The whole game can be followed this way. Write down anything that was missing | |
+
+## 9. Real boards, puzzles, teacher mode and Spanish
+
+| # | Do this | Expect | Result |
+|---|---|---|---|
+| 9.1 | Open More, turn on "Play on a real board", set up a tactile board and play three moves by typing | Each computer reply ends "Make this move on your board." Coach tips arrive after your moves | |
+| 9.2 | Press V on the board, or type check board | The position is read rank by rank. Compare it with the real board | |
+| 9.3 | At the start, type f1 c4 | You hear that the way is blocked by the pawn on e2 | |
+| 9.4 | On Learn, open Checkmate in one and solve the first puzzle with H hints | The position is read in the goal; the first hint names a piece, not the answer | |
+| 9.5 | Download a braille-ready sheet and open it in Duxbury or BrailleBlaster | Lines fit 40 cells and pages 25 lines; answers start on their own page | |
+| 9.6 | Teacher: open For teachers, choose two lessons, make a code, and use Spell it out | Every checkbox, the code and the roster table are announced clearly | |
+| 9.7 | Student: type the class code on Learn, then Make my progress code and Spell it out | The assignment list and the code are read clearly | |
+| 9.8 | Choose Español under Access → Language | The page reloads in Spanish, the screen reader switches to a Spanish voice, and the game is still there | |
 
 ## Questions to ask the student afterwards
 
