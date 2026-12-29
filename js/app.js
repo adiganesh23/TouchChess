@@ -10,7 +10,10 @@ const PAT = {
 };
 const START = TPC_START;
 const LESSONS = TPC_LESSONS;
-const CAN_VIBRATE = typeof navigator.vibrate === 'function';
+/* Inside the installed iOS or Android app, Capacitor's native haptics replace navigator.vibrate (which iPhones block). */
+const IS_NATIVE = (() => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } })();
+const NATIVE_HAPTICS = IS_NATIVE && window.capacitorHaptics ? window.capacitorHaptics.Haptics : null;
+const CAN_VIBRATE = !!NATIVE_HAPTICS || typeof navigator.vibrate === 'function';
 
 const PIECE_INFO = {
   p: { how: 'Moves forward one square, or two on its first move. Captures one square diagonally forward.', points: '1 point', buzz: '1 short', mark: '•' },
@@ -126,7 +129,21 @@ function chime(level) {
   else if (level === 'error') beep(196, 'sine', 0.16, 0.25, 0);
   else if (level === 'alert') [880, 660].forEach((n, i) => beep(n, 'square', 0.08, 0.2, 0, i * 0.2));
 }
-function buzz(p, force) { if ((!settings.haptics && !force) || !p || !CAN_VIBRATE || !userActed) return; try { navigator.vibrate(p); } catch (e) {} }
+function buzz(p, force) {
+  if ((!settings.haptics && !force) || !p || !CAN_VIBRATE || !userActed) return;
+  if (NATIVE_HAPTICS) return nativeBuzz(p);
+  try { navigator.vibrate(p); } catch (e) {}
+}
+/* Plays a navigator.vibrate-style pattern ([on, off, on, ...] in ms) through native haptics. Like navigator.vibrate, a new pattern cancels the one still playing. */
+let buzzTimers = [];
+function nativeBuzz(p) {
+  buzzTimers.forEach(clearTimeout); buzzTimers = [];
+  let t = 0;
+  p.forEach((ms, i) => {
+    if (i % 2 === 0) { const d = Math.max(20, ms); buzzTimers.push(setTimeout(() => { try { NATIVE_HAPTICS.vibrate({ duration: d }).catch(() => {}); } catch (e) {} }, t)); }
+    t += ms;
+  });
+}
 
 let voices = [];
 function loadVoices() {
@@ -1326,7 +1343,7 @@ const resumed = restoreGame();
 if (settings.opponent === 'cpu' && settings.side === 'b') { S.flipped = true; if (!resumed) S.focus = 'e7'; }
 buildBoard(); renderLessons(); renderFeel(); renderPresets(); renderOpts(); applySettings(); paintIcons(); syncControls();
 if (HAS_SPEECH) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} }
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!IS_NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (resumed) {
   const st = gameState();
   banner.textContent = `Welcome back. ${st.text}`;

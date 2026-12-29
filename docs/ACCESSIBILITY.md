@@ -49,7 +49,7 @@ All of these were run in Google Chrome with automated tests (`tests/test_app.py`
 - **Edge labels.** On phones the rank numbers and file letters are printed inside the edge squares at 12 to 13 pixels. They are extra: every square's name is also in its label and in the readout under the board.
 - **Square names over pieces.** axe could not measure the contrast of square names printed over a piece picture. We measured those colour pairs separately, and they pass.
 - **The ✓ on the Speech button.** In older versions of Firefox, a screen reader may read the ✓ mark as part of the button name.
-- **Vibration.** iPhones do not allow web pages to vibrate, so vibration patterns only work on Android.
+- **Vibration.** iPhones do not allow web pages to vibrate, so in the web version the patterns only work on Android. The installed iPhone and Android apps use the phone's native haptics, so they work on both.
 - **Live announcements.** How quickly and reliably screen readers read polite announcements differs between products, especially while you are typing.
 
 ## Feedback

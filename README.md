@@ -33,6 +33,41 @@ No Live Server? Run this in the VS Code terminal instead (needs Node.js):
    (Installing and offline mode need HTTPS or localhost, so they work fully once it is hosted,
    for example on GitHub Pages or Netlify.)
 
+## Build the iPhone and Android apps
+
+TouchChess is packaged for the app stores with [Capacitor](https://capacitorjs.com), which wraps
+this same web app in a native shell. Inside the native apps, vibration uses the phone's real haptics,
+so the piece patterns work on iPhones too (web pages are not allowed to vibrate on iPhone).
+
+You need **Node.js 24 or newer** (check with `node -v`). Install the packages once:
+
+    npm install
+
+**Android** (Windows, Mac or Linux): install [Android Studio](https://developer.android.com/studio), then run
+
+    npm run android
+
+This copies the web app into `www/`, syncs it into the `android/` project and opens it in Android Studio.
+Press **Run** to try it on a phone (plugged in by USB with developer mode on) or an emulator.
+For the Play Store: **Build → Generate Signed App Bundle**, which makes the `.aab` file you upload.
+
+**iPhone** (needs a Mac): install Xcode from the Mac App Store, then run
+
+    npm run ios
+
+In Xcode, choose your Apple developer team under **Signing & Capabilities**, pick a phone or simulator
+and press **Run**. For the App Store: **Product → Archive**, then **Distribute App**.
+
+**After you change the web app**, run `npm run sync` (or `npm run android` / `npm run ios` again)
+so the native apps get the new files. Never edit `www/` or the copies inside `android/` and `ios/`:
+they are overwritten on every sync.
+
+**Icons and splash screens** are made from the images in `assets/`. To change them, replace those
+files (1024×1024 icons, 2732×2732 splash screens) and run `npm run assets`.
+
+The app ID is `io.github.adiganesh23.touchchess` (in `capacitor.config.json`). It is permanent once
+the app is in a store, so change it before your first upload if you want a different one.
+
 ## Project layout
 
     index.html            Page structure and all labelled controls
@@ -45,6 +80,10 @@ No Live Server? Run this in the VS Code terminal instead (needs Node.js):
     manifest.webmanifest  Lets phones install it as an app
     tests/test_app.py     End-to-end tests that drive the app in Chrome
     docs/                 Accessibility statement, change summary, screen reader checklist, test report
+    capacitor.config.json App name, app ID and native settings
+    scripts/build-web.mjs Copies the web app into www/ for the native apps
+    android/, ios/        Native projects made by Capacitor (open them in Android Studio and Xcode)
+    assets/               Source images for the app icons and splash screens
 
 ## Where to change things
 
@@ -86,6 +125,6 @@ Automated checks cannot tell you whether the app is pleasant to use with a scree
 display. Test with real assistive technology, and ideally with the people it is for:
 
 - **iPhone:** Settings → Accessibility → VoiceOver. Swipe across the board; double-tap to pick up and place.
-  iPhones do not allow vibration from web apps.
-- **Android:** Settings → Accessibility → TalkBack. Vibration patterns only work on Android.
+  In the web version iPhones block vibration; the installed iPhone app has it.
+- **Android:** Settings → Accessibility → TalkBack.
 - **Computer:** Windows NVDA (free) or Mac VoiceOver (Cmd + F5). Move to the board, then use the arrow keys.
