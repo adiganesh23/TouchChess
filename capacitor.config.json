@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.adiganesh23.touchchess",
+  "appName": "TouchChess",
+  "webDir": "www",
+  "backgroundColor": "#EEF2F6",
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

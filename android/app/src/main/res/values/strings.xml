@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TouchChess</string>
+    <string name="title_activity_main">TouchChess</string>
+    <string name="package_name">io.github.adiganesh23.touchchess</string>
+    <string name="custom_url_scheme">io.github.adiganesh23.touchchess</string>
+</resources>
