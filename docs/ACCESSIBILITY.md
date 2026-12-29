@@ -36,7 +36,7 @@ All of these were run in Google Chrome with automated tests (`tests/test_app.py`
 
 | Test | Result |
 |---|---|
-| axe-core 4.10.2, WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices, run on 107 page states across 6 themes and phone width | 0 violations |
+| axe-core 4.10.2, WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices, run on 176 page states across 6 themes, phone width and Spanish, including teacher mode, puzzles and play-along | 0 violations |
 | Keyboard only: Tab order, focus always visible, no traps, focus never hidden under the message bar or tabs, every feature used from the keyboard, including the full tutorial, the jump keys (J, O, K, T), ? and W, play as Black and the game-over card | Pass |
 | Accessibility tree: landmarks, heading levels, grid roles, square names, pressed states, message bar readable, board in an application region | Pass |
 | Reflow at 200% and 400% zoom, at 400, 390 and 360 px wide, and with the WCAG text-spacing override | Pass |

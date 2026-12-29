@@ -2,11 +2,11 @@
 
 Written by `tests/test_app.py`. Run it again after any change.
 
-**477 of 480 checks passed.**
+**638 of 638 checks passed.**
 
 ## axe-core
 
-119 page states checked against WCAG 2.0, 2.1 and 2.2 A and AA rules plus axe best practices. Violations found: **0**.
+176 page states checked against WCAG 2.0, 2.1 and 2.2 A and AA rules plus axe best practices. Violations found: **0**.
 
 
 ## Contrast
