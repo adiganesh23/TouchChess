@@ -1,7 +1,7 @@
 // Offline cache. Network first, so updates always reach people; falls back to the cache without a connection.
-const CACHE = 'touchchess-v4';
+const CACHE = 'touchchess-v5';
 const FILES = ['./', 'index.html', 'css/styles.css',
-  'js/i18n.js', 'js/i18n-es.js', 'js/vendor/chess.js', 'js/lessons.js', 'js/lessons-es.js', 'js/puzzles.js', 'js/engine.js', 'js/app.js', 'js/class.js',
+  'js/i18n.js', 'js/i18n-es.js', 'js/vendor/chess.js', 'js/lessons.js', 'js/lessons-es.js', 'js/puzzles.js', 'js/engine.js', 'js/app.js', 'js/overlay.js', 'js/class.js',
   'fonts/atkinson-400.woff2', 'fonts/atkinson-700.woff2',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 // Stockfish is 7 MB, so the app does not wait for it: it is saved in the background once the app is ready offline.

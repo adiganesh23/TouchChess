@@ -329,3 +329,39 @@ Object.assign(TC_I18N.STR.en, {
   'sh.step': 'Step {i}', 'sh.puzzle': 'Puzzle {i}', 'sh.answers': 'Answers',
   'sh.downloaded': 'Downloaded the braille-ready text for {title}.', 'sh.printing': 'Large-print sheet for {title} sent to printing.'
 });
+
+/* Phone overlay mode (js/overlay.js). */
+Object.assign(TC_I18N.STR.en, {
+  'opt.overlay.t': 'Phone overlay mode',
+  'opt.overlay.d': 'For a 3D-printed 4 by 4 grid laid on an iPhone. The Play tab shows one quarter of the board at a time, with 16 mm squares that never move. Touch a square to hear it, and double-tap to pick up or place. Four buttons below the board switch quarters, and a piece you picked up stays picked up. Calibrate it once with a ruler or your printed grid. Turn on app speech or VoiceOver to hear the squares.',
+  'opt.overlay.tags': ['tactile', 'blind', 'deafblind'],
+  'opt.ovTap.t': 'Taps in overlay mode',
+  'opt.ovTap.d': 'Touch reads, double-tap acts: touching or sliding over a square reads it, and two quick taps pick up or place. This works the same with VoiceOver on. One tap acts: each tap picks up or places, for anyone who finds double-tapping hard.',
+  'opt.ovTap.tags': ['tactile', 'blind'],
+  'ovTap.auto': 'Touch reads, double-tap acts', 'ovTap.direct': 'One tap acts',
+  'ov.calibrate': 'Calibrate the overlay',
+  'ov.on': 'Phone overlay mode is on. Go to the Play tab and lay the grid on the screen. Touch a square to hear it, and double-tap to pick up or place. The four buttons below the board switch quarters. If the squares do not line up with the grid, use Calibrate the overlay.',
+  'ov.off': 'Phone overlay mode is off.',
+  'ov.q.bl': 'Bottom left', 'ov.q.br': 'Bottom right', 'ov.q.tl': 'Top left', 'ov.q.tr': 'Top right',
+  'ov.p.bl': 'bottom left', 'ov.p.br': 'bottom right', 'ov.p.tl': 'top left', 'ov.p.tr': 'top right',
+  'ov.quarter': '{pos}, {from} to {to}',
+  'ov.lastHere': ', last move here',
+  'ov.padLabel': 'Board quarters',
+  'ov.holding': 'You are still holding {the} from {sq}.',
+  'ov.moveIn': 'In the {pos} quarter.',
+  'ov.moveAcross': 'From the {a} quarter to the {b} quarter.',
+  'ov.offer': 'Choose Go there to see it.',
+  'ov.jump': 'Go there: {quarter}',
+  'ov.describe': 'Describe board',
+  'ov.full': 'Full app',
+  'ov.paused': 'Overlay paused. The whole app is back. Choose the Play tab to return to the overlay.',
+  'cal.title': 'Calibrate the overlay',
+  'cal.help': 'Hold a ruler against the screen. The grid should be exactly 64 mm wide and tall, so each square is 16 mm; the ruler marks along its top and left edges are millimetres. Or lay your printed grid on the screen and nudge until its openings line up with the squares and the four buttons. Your settings are saved on this device.',
+  'cal.size': 'Each square: {px} px', 'cal.pos': 'Position: {x} px across, {y} px down',
+  'cal.smaller': 'Smaller', 'cal.bigger': 'Bigger', 'cal.up': 'Up', 'cal.down': 'Down', 'cal.left': 'Left', 'cal.right': 'Right',
+  'cal.reset': 'Reset to iPhone 17', 'cal.done': 'Done',
+  'cal.saidSize': 'Each square is now {px} px.', 'cal.saidPos': 'Moved: {x} px across, {y} px down.',
+  'cal.saidReset': 'Reset to 16 millimetre squares for an iPhone 17: 96.6 px, centred.',
+  'cal.closed': 'Calibration saved.',
+  'cal.narrow': 'This screen is {w} px wide, too narrow for four {sq} px squares. The grid will not fit this phone at this size.'
+});

@@ -8,6 +8,7 @@ Accessible chess for blind, deaf, deafblind and sensory-sensitive learners, in E
 - **Learn:** 17 step-by-step lessons, 24 puzzles in three sets, and an interactive tour.
 - **Play:** against a friend or the computer, from gentle to Stockfish at master strength, running on the device and offline.
 - **Real boards:** play on your own tactile set and use the app as referee and coach.
+- **Phone overlay mode:** for a 3D-printed 4 × 4 grid on an iPhone 17. One quarter of the board at a time, 16 mm squares that never move, calibrated with an on-screen ruler. See [docs/phone-overlay.md](docs/phone-overlay.md).
 - **Teachers:** assign lessons and puzzles with a class code, and see each student's progress from a code they send back. There are no accounts and no server, and student names stay on the teacher's device.
 - **Printable sheets:** every lesson and puzzle set as braille-ready text (40 cells, 25 lines a page) or large print.
 
@@ -48,6 +49,7 @@ No Live Server? Run this in the VS Code terminal instead (needs Node.js):
     js/i18n-es.js         The same strings in Spanish
     js/app.js             Board, speech, haptics, tones, commands, computer opponent, referee, coach, puzzles
     js/class.js           Teacher mode, class and progress codes, printable sheets
+    js/overlay.js         Phone overlay mode: quarters, double-tap, calibration
     js/engine.js          Runs Stockfish in a background worker
     js/lessons.js         The course (every lesson, position and answer) and the How to use tutorial
     js/puzzles.js         The puzzle sets (each checked with Stockfish)

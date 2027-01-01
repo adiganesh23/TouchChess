@@ -47,6 +47,8 @@ const pieceSvg = (type, color) => `<svg class="pc ${color}" viewBox="0 0 100 100
 
 /* Line icons, drawn here so they work offline and follow the text colour (including forced colours). */
 const ICONS = {
+  grid: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M8 4v16M12 4v16M16 4v16M4 8h16M4 12h16M4 16h16"/>',
+  ruler: '<rect x="2.5" y="8" width="19" height="8" rx="1"/><path d="M6 8v3M9 8v2M12 8v3M15 8v2M18 8v3"/>',
   speaker: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
   speakerOff: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5V14"/><path d="M12 17.2v.1"/>',
@@ -87,7 +89,7 @@ const DEFAULTS = {
   speech: false, rate: 1, volume: 1, voice: '', sound: false, haptics: true, explore: false, flash: true, brief: false,
   contrast: false, letters: false, coords: false, hints: true, calm: false,
   theme: 'auto', textSize: 'normal', cpu: 'gentle', opponent: 'cpu', side: 'w', warn: true, sqColor: false, onboarded: false, captionsOpen: false,
-  lang: 'auto', playAlong: false, coach: false
+  lang: 'auto', playAlong: false, coach: false, overlay: false, ovTap: 'auto', ovSq: 96.6, ovX: 0, ovY: 12
 };
 const settings = Object.assign({}, DEFAULTS);
 function readJson(key) { try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
@@ -110,11 +112,13 @@ function changed() { onChange.forEach(f => { try { f(); } catch (e) {} }); }
 
 const S = {
   game: new Chess(), selected: null, focus: 'e2', flipped: false, last: null, hint: null, busy: false, timer: null,
-  lesson: null, step: 0, awaitNext: false, complete: false, saved: null, typed: false, tourReturn: null, cpuToken: 0, askToken: 0
+  lesson: null, step: 0, awaitNext: false, complete: false, saved: null, typed: false, tourReturn: null, cpuToken: 0, askToken: 0, view: 'play'
 };
 const $ = id => document.getElementById(id);
 const boardEl = $('board'), srP = $('sr-polite'), banner = $('banner'), logEl = $('log');
 const cells = {};
+/* Filled in by js/overlay.js (phone overlay mode). Every hook is optional. */
+const OV = { on: false };
 const pieceName = p => p ? G.piece(p) : t('sq.empty');
 
 /* No sound of any kind until the person has pressed a key or touched the screen. */
@@ -213,7 +217,7 @@ function announce(text, level = 'info', opt = {}) {
   if (opt.forceSpeech) live.force = true;
   queue();
   banner.textContent = opt.bar || opt.short || text; banner.dataset.level = level;
-  if (!opt.repeat) logAdd(text, level);
+  if (!opt.repeat && !opt.noLog) logAdd(text, level);
   chime(level);
   if (level === 'alert') { flash(); buzz(opt.haptic || PAT.check); }
   else if (level === 'error') buzz(opt.haptic || PAT.error);
@@ -277,7 +281,8 @@ function buildBoard() {
       const sq = order[r * 8 + c], cell = document.createElement('div');
       cell.id = 'sq-' + sq; cell.className = 'sq ' + (isLight(sq) ? 'light' : 'dark');
       cell.setAttribute('role', 'gridcell'); cell.dataset.sq = sq;
-      cell.addEventListener('click', () => {
+      cell.addEventListener('click', e => {
+        if (OV.click && OV.click(e, sq)) return;
         if (explore.dragged) { explore.dragged = false; return; }
         setFocus(sq, false, false); activate(sq);
       });
@@ -325,6 +330,7 @@ function render() {
   document.body.classList.toggle('along', along());
   $('paCard').hidden = !along();
   renderStatus(); renderMoves(); renderGameOver();
+  if (OV.render) OV.render();
 }
 function renderStatus() {
   const g = S.game, over = !S.lesson && g.game_over();
@@ -333,6 +339,7 @@ function renderStatus() {
   $('readout').textContent = `${S.focus}: ${pieceName(g.get(S.focus))}`;
 }
 function setFocus(sq, moveFocus = true, feedback = true) {
+  if (OV.beforeFocus) OV.beforeFocus(sq);
   S.focus = sq;
   for (const s of SQUARES) cells[s].tabIndex = s === sq ? 0 : -1;
   if (moveFocus) cells[sq].focus();
@@ -470,13 +477,14 @@ function announceMove(m, byCpu, coach) {
   // Warn the side about to move, when a person is about to move: after the computer's move, or after every move with two players.
   const warn = !st.over && (byCpu || settings.opponent === 'human') ? dangerWarning(S.game.turn()) : '';
   const make = byCpu && along() ? t('pa.makeIt') : '';
-  announce(`${lead}${describeMove(m)}${make} ${st.text}${warn}${coach || ''}`, st.level, { haptic: st.level === 'info' ? PAT[m.piece] : null });
+  const where = OV.moveNote ? OV.moveNote(m) : '';
+  announce(`${lead}${describeMove(m)}${make}${where} ${st.text}${warn}${coach || ''}`, st.level, { haptic: st.level === 'info' ? PAT[m.piece] : null });
   renderGameOver();
 }
 /* A moved piece slides from its old square (200ms). Never with reduced motion or Calm mode. */
 const motionOK = () => !settings.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animateMove(m) {
-  if (!m || !motionOK() || !cells[m.from] || !cells[m.to]) return;
+  if (!m || OV.on || !motionOK() || !cells[m.from] || !cells[m.to]) return;
   const cell = cells[m.to], el = cell.querySelector('.pc,.pl');
   if (!el || !el.animate) return;
   const a = cells[m.from].getBoundingClientRect(), b = cell.getBoundingClientRect(), base = getComputedStyle(el).transform;
@@ -1208,7 +1216,9 @@ function show(v, moveFocus = true) {
   document.querySelectorAll('nav.tabs button').forEach(b => { if (b.dataset.view === tabFor) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.title = `${t('view.' + v)} - ${t('app.name')}`;
   window.scrollTo(0, 0);
-  if (moveFocus) $(VIEW_HEADS[v]).focus({ preventScroll: true });
+  S.view = v;
+  if (OV.view) OV.view(v);
+  if (moveFocus && !OV.on) $(VIEW_HEADS[v]).focus({ preventScroll: true });
 }
 document.querySelectorAll('nav.tabs button').forEach(b => {
   b.addEventListener('click', () => show(b.dataset.view));
@@ -1338,6 +1348,8 @@ const OPTS = [
   opt('hints', 'see'),
   opt('haptics', 'touch', { d: t('opt.haptics.d') + (CAN_VIBRATE ? '' : t('opt.haptics.cant')) }),
   opt('explore', 'touch'),
+  opt('overlay', 'touch'),
+  opt('ovTap', 'touch', { type: 'select', choices: ['auto', 'direct'].map(k => [k, t('ovTap.' + k)]) }),
   opt('brief', 'messages'),
   opt('flash', 'messages'),
   opt('calm', 'messages'),
@@ -1376,6 +1388,11 @@ function renderOpts() {
       wireControl(o, d.querySelector('#' + id));
     }
     sec.appendChild(list);
+    if (gid === 'touch') {
+      const cal = document.createElement('div'); cal.className = 'test-row';
+      cal.innerHTML = `<button class="chip-btn" type="button" id="bCalibrate"><span class="ic" data-icon="grid" aria-hidden="true"></span>${t('ov.calibrate')}</button>`;
+      sec.appendChild(cal);
+    }
     if (gid === 'hear') {
       const tests = document.createElement('div'); tests.className = 'test-row';
       tests.innerHTML = `<button class="chip-btn" type="button" id="tVoice"><span class="ic" data-icon="speaker" aria-hidden="true"></span>${t('test.voice')}</button><button class="chip-btn" type="button" id="tTone"><span class="ic" data-icon="ear" aria-hidden="true"></span>${t('test.tones')}</button><button class="chip-btn" type="button" id="tVib"><span class="ic" data-icon="hand" aria-hidden="true"></span>${t('test.vib')}</button>`;
@@ -1432,6 +1449,7 @@ function renderTourSettings(box) {
 function setOpt(k, v) {
   if (k === 'speech') return setSpeech(v);
   if (k === 'playAlong') return setAlong(v);
+  if (k === 'overlay') { settings.overlay = !!v; save(); syncControls(); if (OV.toggled) OV.toggled(!!v); return; }
   if (k === 'lang') {
     // Every word on the page changes, so the page reloads in the new language. Your game and progress are kept.
     settings.lang = v; save();
@@ -1480,7 +1498,7 @@ function applySettings() {
 /* ---------- Explore by finger ---------- */
 const explore = { active: false, dragged: false, off: false };
 boardEl.addEventListener('pointerdown', e => {
-  if (!settings.explore || e.pointerType === 'mouse') return;
+  if (!settings.explore || OV.on || e.pointerType === 'mouse') return;
   explore.active = true; explore.dragged = false; explore.start = e.target.closest('.sq'); explore.off = false;
 });
 boardEl.addEventListener('pointermove', e => {
@@ -1587,7 +1605,8 @@ if ('ResizeObserver' in window) new ResizeObserver(([e]) => document.documentEle
 
 /* For js/class.js (teacher mode, class codes and printable sheets), which builds on the same course and words. */
 window.TC = { t, G, LANG, LESSONS, PUZZLES, done, solved, onChange, announce, show, startLesson, startPuzzles, iconSvg, paintIcons,
-  positionWords, describeMove, cap, plural, settings, save, puzzleCount, solvedCount, Chess, START, $ };
+  positionWords, describeMove, cap, plural, settings, save, puzzleCount, solvedCount, Chess, START, $,
+  OV, S, cells, boardEl, banner, setFocus, activate, render, undo, describeBoard, buzz, tone, PAT, pieceName, FILES, SQUARES };
 
 TC_I18N.applyStatic(document);
 const resumed = restoreGame();

@@ -2,11 +2,11 @@
 
 Written by `tests/test_app.py`. Run it again after any change.
 
-**638 of 638 checks passed.**
+**709 of 709 checks passed.**
 
 ## axe-core
 
-176 page states checked against WCAG 2.0, 2.1 and 2.2 A and AA rules plus axe best practices. Violations found: **0**.
+196 page states checked against WCAG 2.0, 2.1 and 2.2 A and AA rules plus axe best practices. Violations found: **0**.
 
 
 ## Contrast
@@ -390,16 +390,19 @@ Ratios measured from the colours the page actually uses. Text needs 4.5:1, borde
 29. Show where a piece can go (switch)
 30. Vibration patterns (switch)
 31. Explore by dragging a finger (switch)
-32. Short messages (switch)
-33. Visual alerts (switch)
-34. Calm mode (switch)
-35. Say light or dark square (switch)
-36. Warn me when a piece is in danger (switch)
-37. Coach comments after my moves (switch)
-38. Play along on a real board (switch)
-39. Computer strength
-40. If the app's speech does not work
-41. Keyboard and braille keyboard shortcuts
+32. Phone overlay mode (switch)
+33. Taps in overlay mode
+34. Calibrate the overlay
+35. Short messages (switch)
+36. Visual alerts (switch)
+37. Calm mode (switch)
+38. Say light or dark square (switch)
+39. Warn me when a piece is in danger (switch)
+40. Coach comments after my moves (switch)
+41. Play along on a real board (switch)
+42. Computer strength
+43. If the app's speech does not work
+44. Keyboard and braille keyboard shortcuts
 
 ## Accessibility tree
 
@@ -685,6 +688,17 @@ As Chrome exposes it to screen readers (Playwright ARIA snapshot). The board row
       - switch "Explore by dragging a finger"
       - paragraph: Slide a finger over the board to feel, hear and read each square without picking anything up. Tap to select. The page will not scroll while your finger is on the board. Not needed with VoiceOver or TalkBack, which do this already.
       - paragraph: "Helps with: Deafblind, Blind, Low vision"
+      - text: Phone overlay mode
+      - switch "Phone overlay mode"
+      - paragraph: For a 3D-printed 4 by 4 grid laid on an iPhone. The Play tab shows one quarter of the board at a time, with 16 mm squares that never move. Touch a square to hear it, and double-tap to pick up or place. Four buttons below the board switch quarters, and a piece you picked up stays picked up. Calibrate it once with a ruler or your printed grid. Turn on app speech or VoiceOver to hear the squares.
+      - paragraph: "Helps with: Tactile boards, Blind, Deafblind"
+      - text: Taps in overlay mode
+      - combobox "Taps in overlay mode":
+        - option "Touch reads, double-tap acts" [selected]
+        - option "One tap acts"
+      - paragraph: "Touch reads, double-tap acts: touching or sliding over a square reads it, and two quick taps pick up or place. This works the same with VoiceOver on. One tap acts: each tap picks up or places, for anyone who finds double-tapping hard."
+      - paragraph: "Helps with: Tactile boards, Blind"
+      - button "Calibrate the overlay"
     - region "Messages and comfort":
       - heading "Messages and comfort" [level=3]
       - text: Short messages

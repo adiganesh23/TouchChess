@@ -435,6 +435,29 @@
 </main>
 
 <!-- Filled in only to print a large-print lesson sheet. -->
+<!-- PHONE OVERLAY MODE: one quarter of the board at a fixed, calibrated size, for a 3D-printed 4 x 4 grid.
+     Filled in by js/overlay.js. The board and the message bar are moved in here while it is on. -->
+<section id="ovLayer" class="ov-layer" aria-label="Phone overlay" data-i18n-attr="aria-label=h.ovLayer" hidden>
+  <div class="ov-board" id="ovBoard"></div>
+  <div class="ov-pad" id="ovPad" role="group"></div>
+  <div class="ov-panel" id="ovPanel"><div class="ov-scroll" id="ovScroll">
+    <div id="ovMsgSlot"></div>
+    <div class="ov-jump-slot"><button class="btn primary" type="button" id="ovJump"></button></div>
+    <div id="ovLessonSlot"></div>
+    <div class="ov-tools" id="ovTools"></div>
+  </div></div>
+</section>
+<section id="ovCal" class="ov-layer ov-cal" aria-labelledby="calH" hidden>
+  <div class="ov-board cal-frame" id="calFrame" aria-hidden="true"></div>
+  <div class="ov-pad cal-pad" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="ov-panel"><div class="ov-scroll">
+    <h2 id="calH" tabindex="-1"></h2>
+    <p id="calHelp"></p>
+    <p class="cal-status" id="calStatus" aria-hidden="true"></p>
+    <p class="form-msg" id="calWarn" hidden></p>
+    <div class="cal-ctl" id="calCtl"></div>
+  </div></div>
+</section>
 <div id="printArea" class="print-area"></div>
 
 <script src="js/i18n.js"></script>
@@ -445,6 +468,7 @@
 <script src="js/puzzles.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
+<script src="js/overlay.js"></script>
 <script src="js/class.js"></script>
 </body>
 </html>

@@ -536,3 +536,55 @@ body.contrast :is(.code-out,.pick-group,.form-msg,.add-form input,.code-out inpu
   .print-area .print-brand{font-weight:700}
   .print-area .print-break{break-before:page}
 }
+
+/* ---------- Phone overlay mode (js/overlay.js, geometry in docs/phone-overlay.md) ----------
+   All sizes come from --sq, the calibrated square (16 mm), so the printed grid always lines up.
+   --mm is one millimetre. Nothing here depends on the text size setting, so text size cannot move the board. */
+.ov-layer{--sq:96.6px;--ox:0px;--oy:12px;--mm:calc(var(--sq) / 16);--left:calc(50% - 2 * var(--sq) + var(--ox));--top:calc(env(safe-area-inset-top, 0px) + var(--oy));
+  --pad-top:calc(var(--top) + 4 * var(--sq) + 4 * var(--mm));--pad-h:calc(22 * var(--mm));
+  position:fixed;inset:0;z-index:50;background:var(--bg);overflow:hidden;touch-action:none;overscroll-behavior:none}
+.ov-layer[hidden]{display:none}
+body.ov,body.ov-cal-on{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+body.ov > :not(#ovLayer):not(#sr-polite):not(script),body.ov-cal-on > :not(#ovCal):not(#sr-polite):not(script){display:none !important}
+.ov-board{position:absolute;left:var(--left);top:var(--top);width:calc(4 * var(--sq));height:calc(4 * var(--sq));overflow:hidden}
+body.ov .board-wrap{width:auto;--size:auto;display:block;padding:0;margin:0;border:0;border-radius:0;outline:0;background:none;position:static}
+body.ov .ranks,body.ov .files{display:none}
+/* The board keeps its 8-square width, so every size inside a square (pieces, dots, rings) stays in proportion;
+   the 4 squares showing are clipped by .ov-board. */
+body.ov .board{width:calc(8 * var(--sq));height:calc(4 * var(--sq));aspect-ratio:auto;grid-template-rows:repeat(4,var(--sq));touch-action:none}
+body.ov .row{grid-template-columns:repeat(4,var(--sq))}
+body.ov .row.ov-out,body.ov .sq.ov-out{display:none}
+.ov-pad{position:absolute;left:var(--left);top:var(--pad-top);width:calc(4 * var(--sq));height:var(--pad-h);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(2 * var(--mm));touch-action:manipulation}
+.ov-q{position:relative;display:grid;place-content:center;gap:0;border:2px solid var(--line);border-radius:calc(1.5 * var(--mm));background:var(--surface);color:var(--fg);font:inherit;font-weight:700;line-height:1.1;padding:0;cursor:pointer;min-height:0}
+.ov-q-name{font-size:calc(3 * var(--mm))}
+.ov-q-range{font-size:calc(2.4 * var(--mm));font-weight:400}
+.ov-q[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.ov-q-dot{display:none;position:absolute;top:calc(1.2 * var(--mm));right:calc(1.2 * var(--mm));width:calc(2 * var(--mm));height:calc(2 * var(--mm));border-radius:50%;background:var(--warn);border:2px solid var(--fg)}
+.ov-q.has-last .ov-q-dot{display:block}
+.ov-q:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ov-panel{position:absolute;left:0;right:0;top:calc(var(--pad-top) + var(--pad-h) + 3 * var(--mm));bottom:0;padding-bottom:env(safe-area-inset-bottom, 0px)}
+.ov-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 var(--s3) var(--s3);display:flex;flex-direction:column;gap:var(--s2)}
+body.ov .banner-bar{position:static;padding:0;background:none;border:0;box-shadow:none}
+body.ov .banner-bar .wrap{padding:0;max-width:none}
+body.ov .banner{max-height:none;min-height:calc(2 * 1.35em + 2 * var(--s2))}
+.ov-jump-slot{min-height:var(--tap)}
+#ovJump.off{visibility:hidden}
+.ov-tools{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ov-tools .btn{flex:1 1 auto}
+body.ov .lesson-card{margin:0}
+/* Calibration: the same frame, with a millimetre ruler along the top and left edges. */
+.cal-frame{outline:2px solid var(--fg);background:var(--surface)}
+.cal-frame{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.cal-sq{border:1px solid var(--line)}
+.cal-sq:nth-child(8n+1),.cal-sq:nth-child(8n+3),.cal-sq:nth-child(8n+6),.cal-sq:nth-child(8n+8){background:var(--accent-soft)}
+.tick{position:absolute;background:var(--fg)}
+.tick.x{top:0;left:calc(var(--at) * var(--mm));width:1px;height:calc(1.5 * var(--mm))}
+.tick.y{left:0;top:calc(var(--at) * var(--mm));height:1px;width:calc(1.5 * var(--mm))}
+.tick.x.five{height:calc(2.5 * var(--mm))} .tick.y.five{width:calc(2.5 * var(--mm))}
+.tick.x.ten{height:calc(4 * var(--mm));width:2px} .tick.y.ten{width:calc(4 * var(--mm));height:2px}
+.tick-n{position:absolute;top:calc(4.5 * var(--mm));left:calc(var(--at) * var(--mm) + 2px);font-size:12px;font-weight:700;line-height:1;color:var(--fg)}
+.cal-pad i{border:2px dashed var(--fg);border-radius:calc(1.5 * var(--mm))}
+.cal-status{font-weight:700}
+.cal-ctl{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.cal-ctl .primary{grid-column:1 / -1}
+body.contrast .ov-q{border-width:3px;border-color:var(--fg)}

@@ -150,6 +150,26 @@ Run with a braille display connected. For a DeafBlind tester, mute the screen re
 | 9.7 | Student: type the class code on Learn, then Make my progress code and Spell it out | The assignment list and the code are read clearly | |
 | 9.8 | Choose Español under Access → Language | The page reloads in Spanish, the screen reader switches to a Spanish voice, and the game is still there | |
 
+## 10. Phone overlay mode on a real iPhone 17
+
+Turn on Access → Touch → Phone overlay mode. Run each row twice: once in Safari, and once with the app installed on the Home Screen. Do rows 10.6 to 10.10 with VoiceOver off and then with it on.
+
+| # | Do this | Expect | Result |
+|---|---|---|---|
+| 10.1 | Open Calibrate the overlay and hold a ruler against the frame | It is 64 mm across and down. Write down how far out it was before any nudging | |
+| 10.2 | Lay the printed grid on the screen and nudge until it fits | Every opening lines up with a square, and the four button openings line up with the buttons | |
+| 10.3 | Close the app fully and open it again | The calibration is kept, and the grid still fits | |
+| 10.4 | Pinch, double-tap fast, and drag the screen in every direction | Nothing zooms, scrolls or rubber-bands. Then turn on Settings → Accessibility → Zoom and check that its three-finger zoom still works. In Safari, note whether the toolbars show or hide and whether that moves the board | |
+| 10.5 | Make 10 moves, including long messages, check and the promotion choice | The board and buttons never move. Only the area below changes | |
+| 10.6 | Touch and slide over squares | Each square is read, with app speech or VoiceOver. Note whether any are missed or read late | |
+| 10.7 | Double-tap a white piece, then an empty square it can go to | The piece is picked up, then placed | |
+| 10.8 | Pick up the queen, press the Top right button, and double-tap a target | The piece stays picked up and the move crosses quarters. You hear "You are still holding…" | |
+| 10.9 | Let the computer reply in a quarter that is not showing | You hear which quarter, and Go there appears and works | |
+| 10.10 | With VoiceOver on, swipe through the whole screen | Only the 16 showing squares, the four buttons and the area below are read, in a sensible order | |
+| 10.11 | Turn the phone sideways, then back | Write down what happens. The overlay is designed for portrait | |
+| 10.12 | Turn on Settings → Display → Display Zoom (Larger Text), then calibrate again | Note the new square size. The grid can still be made to fit, or the warning says it cannot | |
+| 10.13 | Leave it on for a 20-minute game | No drifting, no sleep-related jumps, and the battery and heat are acceptable | |
+
 ## Questions to ask the student afterwards
 
 1. What was the hardest part to figure out?

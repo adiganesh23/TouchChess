@@ -2,6 +2,19 @@
 
 See [REDESIGN.md](REDESIGN.md) for the November 2026 visual redesign.
 
+## Phone overlay mode (1 January 2027)
+
+For a 3D-printed 4 × 4 grid laid on an iPhone 17. Turn it on in Access → Touch → Phone overlay mode. Print sizes are in [phone-overlay.md](phone-overlay.md).
+
+- **One quarter at a time:** a1–d4, e1–h4, a5–d8 or e5–h8, with squares of exactly 16 mm (96.6 CSS px on an iPhone 17).
+- **Nothing moves.** The board and buttons sit at fixed positions. Messages appear below them, in a space of their own. The page cannot scroll, pinches and double-taps on the overlay are ignored (iOS Zoom still works), and pieces do not slide.
+- **Four quarter buttons** below the board, laid out like the quarters. Switching says where you are: "Bottom left, a1 to d4".
+- **Moves can cross quarters.** A piece you picked up stays picked up when you switch, and you hear that you are still holding it.
+- **After each move** you hear which quarter it was in ("From the bottom left quarter to the top right quarter"). If it is not the quarter showing, a Go there button takes you to it, and that quarter's button is marked.
+- **Touch reads, double-tap acts.** This works with VoiceOver on or off. One tap acts is a choice for anyone who finds double-tapping hard. Arrow keys and jump keys follow into the next quarter.
+- **Calibration screen** with a millimetre ruler, size and position nudges, and Reset to iPhone 17. It is saved on the device.
+- Full app returns the whole page, and the Play tab goes back to the overlay. Lessons, puzzles, promotion and game-over all work inside it. English and Spanish.
+
 ## TouchChess 2.0: teachers, real boards, Stockfish, puzzles and Spanish (29 December 2026)
 
 - **New name.** Touchpoint Chess is now TouchChess everywhere: the page, the installed app, the tour and the docs. Saved settings, games and lesson progress carry over.

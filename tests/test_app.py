@@ -604,6 +604,148 @@ def test_spanish(browser):
     check('no page errors in a long Spanish game', not p.errors, p.errors)
 
 
+
+# ---------------------------------------------------------------- phone overlay mode (iPhone 17: 402 x 874 CSS px, 3x)
+
+def phone(browser, settings=None, **kw):
+    s = {'overlay': True, 'opponent': 'human'}
+    s.update(settings or {})
+    return open_page(browser, 402, 874, settings=s, device_scale_factor=3, is_mobile=True, **kw)
+
+
+def shown(p):
+    return p.evaluate("[...document.querySelectorAll('#board .sq')].filter(c => c.offsetParent).map(c => c.dataset.sq)")
+
+
+def rect(p, sel):
+    return p.evaluate(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()")
+
+
+def double_tap(p, sq):
+    p.tap(f'#sq-{sq}'); p.wait_for_timeout(60); p.tap(f'#sq-{sq}'); p.wait_for_timeout(120)
+
+
+def test_overlay(browser):
+    p = open_page(browser)
+    check('overlay mode is off by default and the board has 64 squares', len(shown(p)) == 64)
+    tab(p, 'options')
+    check('Access has Phone overlay mode, tap choice and calibration', p.locator('#opt-overlay').count() == 1 and p.locator('#opt-ovTap').count() == 1 and p.locator('#bCalibrate').count() == 1)
+    p.check('#opt-overlay')
+    check('turning it on explains how it works', 'double-tap' in banner(p), banner(p))
+    tab(p, 'play')
+    check('the Play tab then shows one quarter: 16 squares', len(shown(p)) == 16, len(shown(p)))
+
+    p = phone(browser)
+    sq = shown(p)
+    check('it starts in the quarter holding the focused square (e1-h4)', sorted(sq) == sorted(f + r for f in 'efgh' for r in '1234'), sq)
+    w = [rect(p, f'#sq-{s}')[2] for s in sq]
+    check('every square is 96.6 CSS px, 16 mm on an iPhone 17', all(abs(x - 96.6) < 0.1 for x in w), set(round(x, 2) for x in w))
+    a1 = rect(p, '#sq-e1'); e4 = rect(p, '#sq-e4')
+    check('the 4 x 4 grid is centred and square', abs((402 - (a1[0] + 4 * 96.6)) - a1[0]) < 1 and abs((a1[1] + a1[3]) - (e4[1] + 4 * 96.6)) < 1, (a1, e4))
+    check('the page cannot scroll', p.evaluate("document.documentElement.scrollHeight <= innerHeight && getComputedStyle(document.body).overflow === 'hidden'"))
+    check('pinch zoom is blocked by touch-action, and the viewport still allows zoom', p.evaluate("getComputedStyle(document.getElementById('ovLayer')).touchAction") == 'none' and 'user-scalable' not in p.evaluate("document.querySelector('meta[name=viewport]').content"))
+    before = [rect(p, '#boardWrap'), rect(p, '#ovPad')]
+    p.evaluate("TC.announce('A very long message. ' .repeat(30), 'alert')")
+    p.evaluate("TC.settings.textSize = 'huge'; document.documentElement.dataset.text = 'huge'")
+    p.wait_for_timeout(100)
+    check('long messages and bigger text do not move the board or buttons', [rect(p, '#boardWrap'), rect(p, '#ovPad')] == before, [before, rect(p, '#boardWrap')])
+    pads = p.evaluate("[...document.querySelectorAll('#ovPad button')].map(b => b.getAttribute('aria-label'))")
+    check('four quarter buttons, laid out like the quarters', pads == ['Top left, a5 to d8', 'Top right, e5 to h8', 'Bottom left, a1 to d4', 'Bottom right, e1 to h4'], pads)
+    pr = [rect(p, f'#ovPad button:nth-child({i})') for i in range(1, 5)]
+    check('the buttons sit under the board, each half its width', abs(pr[0][1] - (e4[1] + 4 * 96.6 + 4 * 96.6 / 16)) < 1 and all(abs(r[2] - (2 * 96.6 - 96.6 / 16) / 1) < 2 for r in pr), pr)
+    check('the showing quarter is pressed', p.get_attribute('#ovPad button[data-q=e1]', 'aria-pressed') == 'true')
+    p.tap('#sq-f2'); p.wait_for_timeout(100)
+    check('one touch reads the square and does nothing else', banner(p).startswith('f2, white pawn') and not p.evaluate('TC.S.selected'), banner(p))
+    p.tap('#ovPad button[data-q=a1]'); p.wait_for_timeout(500)
+    p.tap('#sq-d2'); p.wait_for_timeout(500); p.tap('#sq-d2'); p.wait_for_timeout(120)
+    check('two taps far apart are two readings, not a double-tap', not p.evaluate('TC.S.selected'))
+    double_tap(p, 'd1')
+    check('double-tap picks up a piece', p.evaluate('TC.S.selected') == 'd1', banner(p))
+    p.tap('#ovPad button[data-q=e5]'); p.wait_for_timeout(120)
+    check('a quarter button switches quarters and says so', sorted(shown(p)) == sorted(f + r for f in 'efgh' for r in '5678') and banner(p).startswith('Top right, e5 to h8'), banner(p))
+    check('the piece stays picked up across quarters', p.evaluate('TC.S.selected') == 'd1' and 'still holding the white queen from d1' in banner(p), banner(p))
+    p.evaluate("TC.S.game.load('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'); TC.S.selected = 'd1'; TC.render()")
+    double_tap(p, 'h5')
+    check('a move can cross quarters (Qd1-h5)', p.evaluate("!!document.querySelector('#sq-h5 .pc')") and not p.evaluate('TC.S.selected'), banner(p))
+    check('the move says which quarters it crossed', 'From the bottom left quarter to the top right quarter.' in banner(p), banner(p))
+    # Black replies on the other side of the board: the app offers to go there
+    p.tap('#ovPad button[data-q=a1]'); p.wait_for_timeout(120)
+    p.evaluate("(() => { const m = TC.S.game.move('Nc6'); TC.S.last = m; TC.announce(TC.describeMove(m) + TC.OV.moveNote(m)); TC.render(); })()")
+    check('a move in another quarter is announced with an offer to go there', 'In the top left quarter. Choose Go there' in banner(p) and p.is_visible('#ovJump') and 'Top left' in p.inner_text('#ovJump'), banner(p))
+    check('the quarter button for the last move is marked', 'last move here' in p.get_attribute('#ovPad button[data-q=a5]', 'aria-label'))
+    jb = rect(p, '#boardWrap')
+    p.click('#ovJump'); p.wait_for_timeout(120)
+    check('Go there shows that quarter, on the move', 'c6' in shown(p) and p.evaluate('TC.S.focus') == 'c6' and banner(p).startswith('Top left'), banner(p))
+    check('the offer goes away once you are there', not p.is_visible('#ovJump') or p.evaluate("document.getElementById('ovJump').classList.contains('off')"))
+    check('the board did not move', rect(p, '#boardWrap') == jb)
+    # VoiceOver: its double-tap arrives as a single click with no touch before it
+    p = phone(browser)
+    p.evaluate("document.getElementById('sq-e2').click()")
+    check('a VoiceOver-style activation picks up at once', p.evaluate('TC.S.selected') == 'e2', banner(p))
+    check('every showing square has a name VoiceOver reads on touch', all(p.get_attribute(f'#sq-{s}', 'aria-label').startswith(s + ',') for s in shown(p)))
+    check('hidden quarters are hidden from VoiceOver too', p.evaluate("getComputedStyle(document.getElementById('sq-a8')).display") == 'none')
+    # One-tap mode
+    p = phone(browser, {'ovTap': 'direct'})
+    p.tap('#sq-e2'); p.wait_for_timeout(120)
+    check('in one-tap mode a single tap picks up', p.evaluate('TC.S.selected') == 'e2')
+    # Keyboard: arrows cross into the next quarter
+    p = phone(browser)
+    p.locator('#sq-e4').focus(); p.keyboard.press('ArrowUp'); p.wait_for_timeout(80)
+    check('arrowing off the top moves to the quarter above', p.evaluate('TC.S.focus') == 'e5' and 'e5' in shown(p) and active(p) == 'e5' and banner(p).startswith('Top right'), banner(p))
+    p.keyboard.press('ArrowLeft'); p.wait_for_timeout(80)
+    check('and left into the top left quarter', active(p) == 'd5' and banner(p).startswith('Top left'), banner(p))
+    p.keyboard.press('k'); p.wait_for_timeout(80)
+    check('K jumps to the king in its own quarter', active(p) == 'e1' and 'e1' in shown(p))
+    # Playing Black flips the quarters
+    p = phone(browser, {'opponent': 'cpu', 'side': 'b', 'cpu': 'gentle'})
+    pads = p.evaluate("[...document.querySelectorAll('#ovPad button')].map(b => b.getAttribute('aria-label').split(',').slice(0, 2).join(','))")
+    check('playing Black, bottom left is e5 to h8', pads[2] == 'Bottom left, e5 to h8' and pads[1] == 'Top right, a1 to d4', pads)
+    wait_banner(p, 'Computer:', 8000)
+    check('the computer\'s first move says its quarter', 'quarter' in banner(p), banner(p))
+    # Lessons work inside the overlay
+    p = phone(browser)
+    p.evaluate("TC.startLesson('rook')")
+    p.wait_for_timeout(150)
+    check('a lesson runs in the overlay, with its card below the board', p.is_visible('#lessonCard') and p.evaluate("document.getElementById('ovLayer').contains(document.getElementById('lessonCard'))") and len(shown(p)) == 16)
+    # Full app and back
+    p = phone(browser)
+    p.click('#ovFull'); p.wait_for_timeout(100)
+    check('Full app brings the whole page back', len(shown(p)) == 64 and p.is_visible('nav') and p.evaluate("!document.body.classList.contains('ov')"))
+    check('and the page can be zoomed again', p.evaluate("getComputedStyle(document.body).touchAction") != 'none')
+    tab(p, 'learn'); tab(p, 'play'); p.wait_for_timeout(100)
+    check('the Play tab returns to the overlay', len(shown(p)) == 16)
+    # Calibration
+    p = phone(browser)
+    p.click('#ovFull'); tab(p, 'options'); p.click('#bCalibrate'); p.wait_for_timeout(100)
+    check('calibration shows a 64 mm frame with a millimetre ruler', p.is_visible('#ovCal') and p.locator('#calFrame .tick.x').count() == 65 and abs(rect(p, '#calFrame')[2] - 4 * 96.6) < 0.5)
+    check('calibration has focus on its heading', active(p) == 'calH')
+    ctl = p.locator('#calCtl button')
+    ctl.nth(1).click(); ctl.nth(1).click(); ctl.nth(3).click(); ctl.nth(5).click()
+    check('Bigger, Down and Right nudge the grid', abs(p.evaluate('TC.settings.ovSq') - 97.0) < 0.01 and p.evaluate('TC.settings.ovY') == 13 and p.evaluate('TC.settings.ovX') == 1, p.inner_text('#calStatus'))
+    check('the frame follows the nudges', abs(rect(p, '#calFrame')[2] - 4 * 97.0) < 0.5)
+    ctl.nth(7).click(); p.wait_for_timeout(80)
+    check('Done saves and closes calibration', p.is_hidden('#ovCal') and active(p) == 'bCalibrate' and 'saved' in banner(p), banner(p))
+    p.reload(); p.wait_for_timeout(200)
+    check('the calibration is remembered on this device', abs(rect(p, '#sq-e1')[2] - 97.0) < 0.1, rect(p, '#sq-e1'))
+    p.click('#ovFull'); tab(p, 'options'); p.click('#bCalibrate'); p.locator('#calCtl button').nth(6).click()
+    check('Reset goes back to 96.6 px squares', p.evaluate('TC.settings.ovSq') == 96.6 and p.evaluate('TC.settings.ovX') == 0)
+    p.keyboard.press('Escape')
+    check('Escape closes calibration', p.is_hidden('#ovCal'))
+    p = open_page(browser, 360, 740, settings={'overlay': True})
+    p.click('#ovFull'); tab(p, 'options'); p.click('#bCalibrate')
+    check('a screen too narrow for 16 mm squares is warned about', p.is_visible('#calWarn'), p.inner_text('#calWarn'))
+    # Spanish
+    p = phone(browser, {'lang': 'es'})
+    pads = p.evaluate("[...document.querySelectorAll('#ovPad button')].map(b => b.getAttribute('aria-label'))")
+    check('quarters are named in Spanish', pads[2] == 'Abajo a la izquierda, de a1 a d4', pads)
+    p.tap('#ovPad button[data-q=e5]'); p.wait_for_timeout(100)
+    check('switching quarters is said in Spanish', banner(p).startswith('Arriba a la derecha, de e5 a h8'), banner(p))
+    p.tap('#ovPad button[data-q=e1]'); p.wait_for_timeout(500)
+    double_tap(p, 'e2'); double_tap(p, 'e4')
+    check('moves say their quarter in Spanish', 'En el cuadrante de abajo a la derecha.' in banner(p), banner(p))
+    check('no page errors in overlay mode', not p.errors, p.errors)
+
+
 def test_motion(browser):
     p = open_page(browser, settings={'opponent': 'human'})
     cmd(p, 'e4')
@@ -1163,11 +1305,20 @@ STATES = {
     'Teacher mode, code and roster': lambda p: (p.goto(URL + '#teach'), p.wait_for_timeout(150), p.check('#tp-rook'), p.click('#tMake'),
         p.fill('#tName', 'Sam'), p.fill('#tStudentCode', p.evaluate("TC.codes.makeProgress(TC.codes.readAssign(document.getElementById('tCode').textContent))")), p.press('#tStudentCode', 'Enter'),
         p.fill('#tName', ''), p.press('#tName', 'Enter')),
+    'Overlay': lambda p: overlay_on(p),
+    'Overlay, piece held, move offered': lambda p: (overlay_on(p), p.click('#sq-e2'), p.evaluate("(() => { const m = TC.S.game.move('e4'); TC.S.selected = null; const r = TC.S.game.move('a5'); TC.S.last = r; TC.announce(TC.describeMove(r) + TC.OV.moveNote(r)); TC.render(); TC.S.selected = 'g1'; TC.render(); })()")),
+    'Overlay calibration': lambda p: (p.click('nav button[data-view=options]'), p.click('#bCalibrate')),
     'Spanish, Play': lambda p: spanish(p),
     'Spanish, Learn': lambda p: (spanish(p), tab(p, 'learn')),
     'Spanish, Access': lambda p: (spanish(p), tab(p, 'options')),
     'Spanish, teacher mode': lambda p: (spanish(p), p.goto(URL + '#teach'), p.wait_for_timeout(150)),
 }
+
+
+def overlay_on(p):
+    p.evaluate("localStorage.setItem('tpc-settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('tpc-settings')), {overlay: true, opponent: 'human'})))")
+    p.reload()
+    p.wait_for_timeout(150)
 
 
 def spanish(p):
@@ -1198,7 +1349,7 @@ def test_axe(browser):
             found[f'{theme} / {state}'] = vs
             check(f'axe {theme} / {state}', not vs, vs)
     # Phone width as well, in the default theme
-    for state in ['Play', 'Tutorial, first step', 'Access', 'First visit', 'Learn', 'Teacher mode, code and roster', 'Play, real board', 'Spanish, Learn']:
+    for state in ['Play', 'Tutorial, first step', 'Access', 'First visit', 'Learn', 'Teacher mode, code and roster', 'Play, real board', 'Spanish, Learn', 'Overlay', 'Overlay calibration']:
         p = open_page(browser, 390, 844)
         STATES[state](p)
         p.add_script_tag(path=AXE)
@@ -1276,7 +1427,7 @@ def main():
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True)
-            for t in [test_lessons, test_features, test_engine, test_puzzles, test_referee, test_coach, test_along, test_class, test_sheets, test_spanish, test_motion, test_chess, test_tutorial, test_speech, test_keyboard, test_structure, test_zoom, test_contrast, test_offline] + ([test_axe] if AXE else []):
+            for t in [test_lessons, test_features, test_engine, test_puzzles, test_referee, test_coach, test_along, test_class, test_sheets, test_spanish, test_overlay, test_motion, test_chess, test_tutorial, test_speech, test_keyboard, test_structure, test_zoom, test_contrast, test_offline] + ([test_axe] if AXE else []):
                 if only and only not in t.__name__:
                     continue
                 print(f'\n== {t.__name__[5:]}')

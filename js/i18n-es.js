@@ -310,6 +310,7 @@ TC_I18N.STR.es = {
   'h.tCheckH': '2. Revisa el progreso', 'h.tCheckP': 'Cada estudiante elige "Crear mi código de progreso" en su pestaña Aprender y te lo da. Agrégalo aquí. Si agregas el mismo nombre otra vez, se actualiza ese estudiante.',
   'h.tName': 'Nombre o apodo del estudiante', 'h.tNameHelp': 'Se guarda solo en este dispositivo.', 'h.tStudentCode': 'Código de progreso', 'h.tAdd': 'Agregar',
   'h.tTable': 'Progreso de los estudiantes',
+  'h.ovLayer': 'Plantilla del teléfono',
   'h.tEmpty': 'Todavía no agregaste estudiantes.',
   'h.colStudent': 'Estudiante', 'h.colDone': 'Actividades hechas', 'h.colMissing': 'Pendiente', 'h.colPuzzles': 'Problemas resueltos', 'h.colDate': 'Código creado', 'h.colActions': 'Acciones',
   'h.tCsv': 'Descargar como hoja de cálculo',
@@ -336,3 +337,39 @@ TC_I18N.STR.es = {
   'h.kN': 'Siguiente paso o problema',
   'h.keysTyped': 'En el cuadro de órdenes también puedes escribir: tablero, última, historial, estado, peligro, pista, quién gana, revisar tablero, tablero real, deshacer, girar, nueva, otra vez, leer, parar, voz sí, voz no, tutorial, siguiente, repetir, salir, movimientos e2, ataques e4, fila 4, columna e, sobre caballo. Las piezas se escriben R, D, T, A y C, como en Cf3.'
 };
+
+/* Modo de plantilla para teléfono (js/overlay.js). */
+Object.assign(TC_I18N.STR.es, {
+  'opt.overlay.t': 'Modo plantilla para teléfono',
+  'opt.overlay.d': 'Para una plantilla de 4 por 4 impresa en 3D que se coloca sobre un iPhone. La pestaña Jugar muestra un cuarto del tablero a la vez, con casillas de 16 mm que nunca se mueven. Toca una casilla para oírla, y toca dos veces para levantar o dejar una pieza. Cuatro botones debajo del tablero cambian de cuadrante, y una pieza levantada sigue levantada. Calíbralo una vez con una regla o con tu plantilla impresa. Activa la voz de la app o VoiceOver para oír las casillas.',
+  'opt.overlay.tags': ['tactile', 'blind', 'deafblind'],
+  'opt.ovTap.t': 'Toques en el modo plantilla',
+  'opt.ovTap.d': 'Tocar lee, dos toques actúan: tocar o deslizar sobre una casilla la lee, y dos toques rápidos levantan o dejan una pieza. Funciona igual con VoiceOver activado. Un toque actúa: cada toque levanta o deja una pieza, para quien tenga dificultad con los dos toques.',
+  'opt.ovTap.tags': ['tactile', 'blind'],
+  'ovTap.auto': 'Tocar lee, dos toques actúan', 'ovTap.direct': 'Un toque actúa',
+  'ov.calibrate': 'Calibrar la plantilla',
+  'ov.on': 'El modo plantilla para teléfono está activado. Ve a la pestaña Jugar y coloca la plantilla sobre la pantalla. Toca una casilla para oírla, y toca dos veces para levantar o dejar una pieza. Los cuatro botones debajo del tablero cambian de cuadrante. Si las casillas no coinciden con la plantilla, usa Calibrar la plantilla.',
+  'ov.off': 'El modo plantilla para teléfono está desactivado.',
+  'ov.q.bl': 'Abajo a la izquierda', 'ov.q.br': 'Abajo a la derecha', 'ov.q.tl': 'Arriba a la izquierda', 'ov.q.tr': 'Arriba a la derecha',
+  'ov.p.bl': 'abajo a la izquierda', 'ov.p.br': 'abajo a la derecha', 'ov.p.tl': 'arriba a la izquierda', 'ov.p.tr': 'arriba a la derecha',
+  'ov.quarter': '{pos}, de {from} a {to}',
+  'ov.lastHere': ', aquí fue la última jugada',
+  'ov.padLabel': 'Cuadrantes del tablero',
+  'ov.holding': 'Sigues teniendo {the} de {sq}.',
+  'ov.moveIn': 'En el cuadrante de {pos}.',
+  'ov.moveAcross': 'Del cuadrante de {a} al de {b}.',
+  'ov.offer': 'Elige Ir allí para verla.',
+  'ov.jump': 'Ir allí: {quarter}',
+  'ov.describe': 'Describir tablero',
+  'ov.full': 'App completa',
+  'ov.paused': 'Plantilla en pausa. Volvió toda la app. Elige la pestaña Jugar para volver a la plantilla.',
+  'cal.title': 'Calibrar la plantilla',
+  'cal.help': 'Pon una regla contra la pantalla. La cuadrícula debe medir exactamente 64 mm de ancho y de alto, así que cada casilla mide 16 mm; las marcas de los bordes de arriba y de la izquierda son milímetros. O coloca tu plantilla impresa sobre la pantalla y ajústala hasta que sus huecos coincidan con las casillas y los cuatro botones. Tus ajustes se guardan en este dispositivo.',
+  'cal.size': 'Cada casilla: {px} px', 'cal.pos': 'Posición: {x} px a lo ancho, {y} px hacia abajo',
+  'cal.smaller': 'Más pequeño', 'cal.bigger': 'Más grande', 'cal.up': 'Arriba', 'cal.down': 'Abajo', 'cal.left': 'Izquierda', 'cal.right': 'Derecha',
+  'cal.reset': 'Restablecer para iPhone 17', 'cal.done': 'Listo',
+  'cal.saidSize': 'Ahora cada casilla mide {px} px.', 'cal.saidPos': 'Movido: {x} px a lo ancho, {y} px hacia abajo.',
+  'cal.saidReset': 'Restablecido a casillas de 16 milímetros para un iPhone 17: 96,6 px, centrado.',
+  'cal.closed': 'Calibración guardada.',
+  'cal.narrow': 'Esta pantalla mide {w} px de ancho, demasiado estrecha para cuatro casillas de {sq} px. La plantilla no cabe en este teléfono con este tamaño.'
+});
